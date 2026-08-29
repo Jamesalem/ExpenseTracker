@@ -1,4 +1,4 @@
-package com.example.expensetracker.ui.components.pickers
+package com.jamesalem.expensetracker.ui.components.pickers
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,11 +45,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.expensetracker.R
-import com.example.expensetracker.data.util.CurrencyHelper
-import com.example.expensetracker.ui.theme.Dimens
-import com.example.expensetracker.ui.theme.Shapes
-import com.example.expensetracker.ui.theme.generateCategoryColor
+import com.jamesalem.expensetracker.R
+import com.jamesalem.expensetracker.data.util.CurrencyHelper
+import com.jamesalem.expensetracker.ui.theme.Dimens
+import com.jamesalem.expensetracker.ui.theme.Shapes
+import com.jamesalem.expensetracker.ui.theme.generateCategoryColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,6 +130,15 @@ private fun CurrencyPickerContent(
         }
     }
 
+    val otherCurrencies = remember(filtered, query) {
+        if (query.isBlank()) {
+            val popularCodes = CurrencyHelper.popularCurrencies.map { it.code }.toSet()
+            filtered.filter { it.code !in popularCodes }
+        } else {
+            filtered
+        }
+    }
+
     Column(Modifier.padding(Dimens.medium)) {
         OutlinedTextField(
             value = query,
@@ -177,7 +186,7 @@ private fun CurrencyPickerContent(
                     )
                 }
             }
-            items(filtered) { c ->
+            items(otherCurrencies) { c ->
                 CurrencyItem(c, c.code == currentCurrency, onClick = { onCurrencySelected(c.code) })
             }
         }

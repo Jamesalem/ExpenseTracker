@@ -1,5 +1,5 @@
 // ui/theme/ButtonExtensions.kt
-package com.example.expensetracker.ui.theme
+package com.jamesalem.expensetracker.ui.theme
 
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults

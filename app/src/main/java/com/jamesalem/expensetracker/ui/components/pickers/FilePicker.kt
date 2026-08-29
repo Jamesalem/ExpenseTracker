@@ -1,5 +1,5 @@
 // ui/components/pickers/FilePicker.kt
-package com.example.expensetracker.ui.components.pickers
+package com.jamesalem.expensetracker.ui.components.pickers
 
 import android.content.Intent
 import android.net.Uri

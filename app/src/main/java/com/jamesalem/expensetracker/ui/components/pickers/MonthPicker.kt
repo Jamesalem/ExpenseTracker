@@ -1,5 +1,5 @@
 // ui/components/pickers/MonthPicker.kt
-package com.example.expensetracker.ui.components.pickers
+package com.jamesalem.expensetracker.ui.components.pickers
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -17,8 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import com.example.expensetracker.R
-import com.example.expensetracker.ui.theme.Dimens
+import com.jamesalem.expensetracker.R
+import com.jamesalem.expensetracker.ui.theme.Dimens
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
