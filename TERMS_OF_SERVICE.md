@@ -1,15 +1,15 @@
-# Terms of Service for ExpenseTracker
+# Terms of Service for Expense Tracker
 
 **Effective Date:** August 20, 2026  
 **Last Updated:** August 20, 2026
 
-Welcome to **ExpenseTracker**. By downloading, installing, accessing, or using the ExpenseTracker mobile application (the "Application" or "Service"), you agree to be bound by these Terms of Service (the "Terms"). If you do not agree to these Terms, please do not install or use the Application.
+Welcome to **Expense Tracker**. By downloading, installing, accessing, or using the Expense Tracker mobile application (the "Application" or "Service"), you agree to be bound by these Terms of Service (the "Terms"). If you do not agree to these Terms, please do not install or use the Application.
 
 ---
 
 ## 1. Description of Service
 
-ExpenseTracker is an open-source, 100% offline personal financial management, budgeting, and productivity/time tracking application developed by Jamesalem Digital and Tech Foundation [JDTF] ("we," "us," or "our"). 
+Expense Tracker is an open-source, 100% offline personal financial management, budgeting, and productivity/time tracking application developed by Jamesalem Digital and Tech Foundation [JDTF] ("we," "us," or "our"). 
 
 The Application allows users to locally track income, expenses, multi-wallet accounts, tags, recurring subscriptions, budgets, and focus time sessions without requiring an internet connection or account registration.
 
@@ -36,7 +36,7 @@ The Application allows users to locally track income, expenses, multi-wallet acc
 
 ## 4. User Responsibilities & Data Management
 
-Because ExpenseTracker is a 100% offline application without cloud backup servers:
+Because Expense Tracker is a 100% offline application without cloud backup servers:
 
 1. **Device Security:** You are solely responsible for maintaining the physical and electronic security of your device, including enabling device passcodes, biometric locks, and the in-app PIN/Vault security.
 2. **Backups:** You are solely responsible for generating, exporting, and securely storing backup files (`JSON`/`CSV`). We have no access to your device and cannot restore data lost due to device damage, theft, OS reset, or app uninstallation.
@@ -89,5 +89,5 @@ We reserve the right to update or modify these Terms at any time. Any changes wi
 
 For inquiries, support, or feedback regarding these Terms, please reach out via our official repository:
 
-* **GitHub Repository:** [https://github.com/Jamesalem/ExpenseTracker](https://github.com/Jamesalem/ExpenseTracker)
+* **GitHub Repository:** [https://github.com/Jamesalem/Expense Tracker](https://github.com/Jamesalem/Expense Tracker)
 * **Organization:** Jamesalem Digital and Tech Foundation [JDTF]

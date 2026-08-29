@@ -41,13 +41,44 @@ You will be prompted for:
 1. In Android Studio, go to **Build** $\rightarrow$ **Generate Signed Bundle / APK...**
 2. Choose **Android App Bundle** or **APK** $\rightarrow$ Click **Next**.
 3. Under *Key store path*, click **Create new...**
-4. Set path to `C:\Projects\ExpenseTracker\release-keystore.jks`.
+4. Set the path to a location **outside** the repository, e.g. `C:\Keys\release-keystore.jks`, so the key can never be committed.
 5. Enter password, alias name (`expensetracker-key`), validity (25+ years), and certificate details. Click **OK**.
 
 > [!CAUTION]
 > **CRITICAL SECURITY RULE:**
 > - Never commit `release-keystore.jks` or passwords to your public GitHub repository.
 > - Back up your keystore file in multiple secure offline locations (e.g., encrypted USB drive, password manager). If you lose this key, you cannot update existing installs on Google Play.
+
+### Option C: Wiring the keystore into the Gradle build (required)
+
+The release build type reads its signing credentials from an untracked
+`keystore.properties` file at the repository root. Until that file exists, the
+release signing config is not created at all, and `bundleRelease` will fail
+rather than quietly producing a debug-signed artifact that Play would reject.
+
+1. Copy the template:
+   ```powershell
+   Copy-Item keystore.properties.template keystore.properties
+   ```
+2. Edit `keystore.properties` with your real values:
+   ```properties
+   storeFile=../release-keystore.jks
+   storePassword=your-keystore-password
+   keyAlias=expensetracker-key
+   keyPassword=your-key-password
+   ```
+   `storeFile` is resolved relative to the repository root, so a keystore kept
+   one directory *above* the project (recommended, so it can never be committed)
+   is written as `../release-keystore.jks`.
+3. `keystore.properties`, `*.jks` and `*.keystore` are already listed in
+   `.gitignore`. Confirm with `git status` before your first push that none of
+   them appear.
+
+> [!IMPORTANT]
+> **Application ID:** this app publishes as `com.jamesalem.expensetracker`.
+> Play permanently rejects the `com.example.*` prefix, and the application ID
+> can never be changed after your first release — a different ID is a different
+> app on the Store, with separate installs and reviews.
 
 ---
 
@@ -106,7 +137,7 @@ Once your developer account is approved:
 
 ### 1. Create App
 1. Go to the Play Console dashboard $\rightarrow$ Click **Create App** (top right).
-2. **App Name**: `ExpenseTracker - Offline Finance & Focus` (or `ExpenseTracker`)
+2. **App Name**: `Expense Tracker - Offline Budget & Focus` (30 character limit; must match `app_name` closely enough to avoid a listing mismatch flag)
 3. **Default Language**: `English (United States)` or `English (United Kingdom)`
 4. **App or Game**: `App`
 5. **Free or Paid**: `Free`
@@ -129,6 +160,12 @@ Because ExpenseTracker has **zero internet permissions**, answer as follows:
 * **Result**: Play Store will display:
   > ✅ *"No data collected — The developer says this app doesn't collect user data"*
   > ✅ *"No data shared with third parties"*
+
+> [!NOTE]
+> This answer is only truthful because the app sets `android:allowBackup="false"`.
+> With Android Auto Backup left enabled, the financial database would be copied
+> to the user's Google Drive, which Play expects you to disclose. Do not
+> re-enable `allowBackup` without revisiting this form and the Privacy Policy.
 
 #### C. Financial Features Declaration
 * **Declaration**: Select **Personal Finance Management (PFM) / Budgeting Tool**.
@@ -156,7 +193,7 @@ Because ExpenseTracker has **zero internet permissions**, answer as follows:
 Navigate to **Grow** $\rightarrow$ **Store Presence** $\rightarrow$ **Main Store Listing**:
 
 ### 1. Text Details
-* **App Name**: `ExpenseTracker: Offline Budget & Time`
+* **App Name**: `Expense Tracker - Offline Budget & Focus`
 * **Short Description** (up to 80 chars):
   `100% offline personal expense tracker, cash flow forecaster & focus timer.`
 * **Full Description** (up to 4000 chars):
@@ -203,7 +240,7 @@ The file will be at: `app/build/outputs/apk/release/app-release.apk`
 2. Click **Draft a new release** (or **Create a new release**).
 3. **Choose a tag**: Type `v1.0.0` and click *Create new tag*.
 4. **Target**: `main`
-5. **Release title**: `ExpenseTracker v1.0.0 — Production Release`
+5. **Release title**: `Expense Tracker v1.0.0 — Production Release`
 6. **Description**:
    ```markdown
    ## What's New in v1.0.0
