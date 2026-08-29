@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">ExpenseTracker</string>
+    <string name="app_name">Expense Tracker</string>
 
     <string name="cancel">Cancel</string>
     <string name="add">Add</string>
@@ -298,4 +298,114 @@
     <string name="new_category_title">New Category</string>
     <string name="create_category_hint">Create a custom category to better organize your transactions.</string>
     <string name="create_category">CREATE CATEGORY</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_more">More</string>
+
+    <string name="more_section_track">Track</string>
+    <string name="more_section_app">App</string>
+    <string name="more_section_legal">Legal</string>
+    <string name="more_subscriptions_subtitle">Recurring payments and monthly commitments</string>
+    <string name="more_time_focus_subtitle">Stopwatch, Pomodoro and billable sessions</string>
+    <string name="more_categories_subtitle">Organise your income and expense categories</string>
+    <string name="more_settings_subtitle">Currency, appearance, security and backup</string>
+    <string name="more_about_subtitle">Version, privacy policy and terms</string>
+
+    <string name="about_legal_title">About &amp; Legal</string>
+    <string name="app_version">Version %1$s</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="privacy_policy_subtitle">How your data is stored and never shared</string>
+    <string name="terms_of_service">Terms of Service</string>
+    <string name="terms_of_service_subtitle">Usage terms and calculation disclaimers</string>
+
+    <string name="search">Search</string>
+    <string name="clear">Clear</string>
+    <string name="add_transaction">Add Transaction</string>
+    <string name="toggle_balance_visibility">Toggle balance visibility</string>
+
+    <string name="quick_action_timer">Timer</string>
+    <string name="quick_action_bills">Bills</string>
+    <string name="quick_action_health">Health</string>
+
+    <string name="notification_center">Notification Center</string>
+    <string name="notification_current_status">Current Status</string>
+    <string name="notification_daily_active">Daily Alerts active at %1$s (%2$s)</string>
+    <string name="notification_disabled">Notifications are currently disabled</string>
+    <string name="notification_send_test">Trigger Test Notification</string>
+    <string name="notification_configure">Configure Notification Settings</string>
+
+    <string name="total_income">Total Income</string>
+    <string name="expenses_and_bills">Expenses / Bills (monthly)</string>
+
+    <string name="financial_health_title">Financial Health</string>
+    <string name="core_financial_pillars">Core Financial Pillars</string>
+    <string name="actionable_intelligence">Actionable Intelligence</string>
+    <string name="pillar_savings_rate">Savings Rate Index</string>
+    <string name="pillar_budget_velocity">Budget Velocity &amp; Control</string>
+    <string name="pillar_emergency_runway">Emergency Runway Buffer</string>
+    <string name="pillar_fixed_commitments">Fixed Commitments &amp; Bills</string>
+
+    <string name="time_logs_title">Time Logs</string>
+    <string name="recent_history">Recent History</string>
+    <string name="view_logs">View Logs</string>
+    <string name="timer_state_focus">FOCUS IN PROGRESS</string>
+    <string name="timer_state_active">SESSION ACTIVE</string>
+    <string name="timer_state_idle">IDLE</string>
+    <string name="task_description">Task Description</string>
+    <string name="task_description_hint">e.g., Coding, Meeting</string>
+    <string name="hourly_rate">Hourly Rate</string>
+    <string name="start_session">START SESSION</string>
+    <string name="working_on">Working on: %1$s</string>
+    <string name="no_time_tracked_title">No time tracked yet</string>
+    <string name="no_time_tracked_message">Track your focus and work hours here.</string>
+    <string name="delete_time_log_title">Delete Time Log</string>
+    <string name="delete_time_log_message">Are you sure you want to permanently delete this focus session? This action cannot be undone.</string>
+    <string name="no_matching_logs">No matching logs</string>
+    <string name="productivity_yield_title">Productivity &amp; Yield</string>
+    <string name="hours_logged">%1$s hrs logged</string>
+    <string name="effective_hourly_yield">Effective Hourly Yield</string>
+    <string name="top_roi_focus">Top ROI Focus</string>
+    <string name="uncategorised_focus">General</string>
+    <string name="rate_per_hour">%1$s/hr</string>
+    <string name="convert_to_income">+ Income</string>
+    <string name="focus_session_default_title">Focus Session</string>
+
+    <string name="add_recurring_expense">Add Recurring Expense</string>
+    <string name="service_name">Service Name</string>
+    <string name="service_name_hint">e.g., Netflix, Rent</string>
+    <string name="billing_cycle">Billing Cycle</string>
+    <string name="toggle_add_subscription">Toggle add subscription</string>
+    <string name="no_subscriptions_title">No active subscriptions</string>
+    <string name="no_subscriptions_message">Track your recurring bills and payments here.</string>
+    <string name="monthly_commitment">Monthly Commitment</string>
+    <string name="next_due_short">Next: %1$s</string>
+    <string name="pay">Pay</string>
+
+    <string name="income_categories">Income Categories</string>
+    <string name="default_category">Default</string>
+    <string name="no_categories_yet">No categories yet</string>
+    <string name="delete_category_message">Are you sure? This will remove the category. Transactions already assigned to this category will remain but their category name might be unlinked.</string>
+    <string name="category_type">Category Type</string>
+    <string name="category_name_hint">e.g., Subscriptions, Hobby</string>
+
+    <string name="unlock_app_title">Unlock Expense Tracker</string>
+    <string name="enter_pin_hint">Enter 4-digit PIN to access application</string>
+    <string name="incorrect_pin">Incorrect PIN. Try again.</string>
+    <string name="biometric_unlock">Unlock with biometrics</string>
+
+    <string name="onboarding_tagline">Master your finances with privacy-first tracking and smart insights.</string>
+    <string name="alerts_enabled">Alerts enabled</string>
+    <string name="enable">ENABLE</string>
+
+    <string name="account_wallet">Account / Wallet</string>
+    <string name="tags">Tags</string>
+    <string name="lock_unusable_title">App lock needs setting up</string>
+    <string name="lock_unusable_body">App lock is switched on, but no PIN was ever saved and biometrics aren't available on this device. Your records are safe — turn the lock off to continue, then set it up again from Settings.</string>
+    <string name="lock_unusable_action">Turn off app lock and continue</string>
+    <string name="currency_new_entries_title">Use for new entries only</string>
+    <string name="currency_new_entries_body">Records you have already saved keep the currency they were entered in. Only new transactions will use %1$s.</string>
+    <string name="currency_convert_title">Convert existing records</string>
+    <string name="currency_convert_body">Multiply every saved amount, budget and bill by the exchange rate above.</string>
 </resources>
