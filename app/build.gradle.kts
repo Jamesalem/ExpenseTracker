@@ -1,6 +1,7 @@
 // app/build.gradle.kts
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -15,19 +16,31 @@ hilt {
     enableAggregatingTask = true
 }
 
+// Release signing is driven by an untracked keystore.properties at the repo root.
+// See DEPLOYMENT_GUIDE.md. If the file is absent, the release signing config is
+// simply not created, so a release build fails loudly instead of silently
+// falling back to the debug key (which Play rejects).
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseSigning = keystoreProperties.getProperty("storeFile") != null
+
 android {
-    namespace = "com.example.expensetracker"
-    compileSdk = 35 
+    namespace = "com.jamesalem.expensetracker"
+    compileSdk = 35
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "com.example.expensetracker"
+        applicationId = "com.jamesalem.expensetracker"
         minSdk = 25
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        
+
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments += mapOf(
@@ -38,11 +51,34 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+                enableV4Signing = true
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Lets a debug build sit alongside a Play install of the same app.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            isMinifyEnabled = false
+        }
         release {
-            isMinifyEnabled = true 
-            // Correct property name in AGP Kotlin DSL is isShrinkResources
-            // However, to ensure sync success, we'll use the most standard configuration
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -60,7 +96,6 @@ android {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
             freeCompilerArgs.addAll(
-                "-Xcontext-receivers",
                 "-opt-in=kotlin.RequiresOptIn"
             )
         }
@@ -71,8 +106,23 @@ android {
         buildConfig = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get()
+    packaging {
+        resources {
+            excludes += setOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/DEPENDENCIES",
+                "/META-INF/LICENSE*",
+                "/META-INF/NOTICE*"
+            )
+        }
+    }
+
+    lint {
+        // A shipping build must not carry known-fatal lint errors.
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = true
+        disable += setOf("MissingTranslation")
     }
 
     kapt {
@@ -83,7 +133,9 @@ android {
 dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
     coreLibraryDesugaring(libs.desugarJdkLibs)
 
@@ -114,13 +166,13 @@ dependencies {
     implementation(libs.jetbrains.kotlinx.coroutines.android)
 
     implementation(libs.coil.compose)
-    implementation(libs.mpandroidchart)
     implementation(libs.androidx.biometric)
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.timber)
 
     testImplementation(libs.junit)
+    testImplementation(libs.jetbrains.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

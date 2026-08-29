@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Expense Tracker stores financial records only on the device. android:allowBackup
+  is false, so neither cloud backup nor device-to-device transfer runs at all;
+  these rules are kept as an explicit, auditable statement of that intent.
+
+  Users move their data deliberately, via Settings -> Data & Backup -> Export.
+-->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- Include domains first -->
-        <include domain="sharedpref" path="."/>
-        <include domain="database" path="."/>
-        <include domain="file" path="."/>
-
-        <!-- Exclude sensitive or non-essential items -->
-        <exclude domain="file" path="financial_reports/"/>
-        <exclude domain="sharedpref" path="user_session.xml"/>
-        <exclude domain="sharedpref" path="authentication_tokens.xml"/>
+        <exclude domain="root" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
 
     <device-transfer>
-        <!-- Include domains first -->
-        <include domain="sharedpref" path="."/>
-        <include domain="database" path="."/>
-        <include domain="file" path="."/>
-
-        <!-- Exclude highly sensitive items -->
-        <exclude domain="sharedpref" path="authentication_tokens.xml"/>
+        <exclude domain="root" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
     </device-transfer>
 </data-extraction-rules>

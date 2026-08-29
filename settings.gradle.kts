@@ -7,12 +7,6 @@ pluginManagement {
         google()
         mavenCentral()
     }
-
-    plugins {
-        id("org.jetbrains.kotlin.plugin.compose") version "2.2.0"
-        // *** REMOVED: KSP plugin removed for Kapt migration ***
-        // id("com.google.devtools.ksp") version "2.2.0-1.0.20"
-    }
 }
 
 dependencyResolutionManagement {
@@ -20,7 +14,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
     }
 }
 

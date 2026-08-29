@@ -29,3 +29,8 @@ local.properties
 
 # Room Schemas (Optional: keep if you want to track database history)
 # app/schemas/
+
+# Release signing — never commit these
+keystore.properties
+*.jks
+*.keystore
