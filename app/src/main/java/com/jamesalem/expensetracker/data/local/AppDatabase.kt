@@ -26,7 +26,7 @@ import com.jamesalem.expensetracker.data.model.TimeEntry
         TimeEntry::class,
         Subscription::class
     ],
-    version = 16,
+    version = 17,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

@@ -338,14 +338,92 @@
 
     <string name="total_income">Total Income</string>
     <string name="expenses_and_bills">Expenses / Bills (monthly)</string>
-
     <string name="financial_health_title">Financial Health</string>
-    <string name="core_financial_pillars">Core Financial Pillars</string>
-    <string name="actionable_intelligence">Actionable Intelligence</string>
-    <string name="pillar_savings_rate">Savings Rate Index</string>
-    <string name="pillar_budget_velocity">Budget Velocity &amp; Control</string>
-    <string name="pillar_emergency_runway">Emergency Runway Buffer</string>
-    <string name="pillar_fixed_commitments">Fixed Commitments &amp; Bills</string>
+
+    <string name="health_readiness_title">Building your score</string>
+    <string name="health_readiness_body">A score needs enough history to mean anything. Here is what is still missing — none of it counts against you.</string>
+    <string name="health_readiness_checklist">What is still needed</string>
+    <string name="health_readiness_progress">%1$d of %2$d done</string>
+    <string name="health_readiness_progress_description">Readiness checklist, %1$d of %2$d steps done</string>
+    <string name="health_step_done">Done</string>
+    <string name="health_step_pending">Still to do</string>
+    <string name="health_requirement_min_transactions">Log at least 8 transactions</string>
+    <string name="health_requirement_min_transactions_body">A handful of entries describes a week, not a habit.</string>
+    <string name="health_requirement_one_full_month">Finish one calendar month</string>
+    <string name="health_requirement_one_full_month_body">The month in progress is only ever a partial view, so the score waits for a completed one.</string>
+    <string name="health_requirement_income_logged">Record your income</string>
+    <string name="health_requirement_income_logged_body">Without income there is nothing to measure your spending and saving against.</string>
+    <string name="health_requirement_one_more_pillar">Give the score a second thing to measure</string>
+    <string name="health_requirement_one_more_pillar_body">Set a monthly budget or enter your savings balance, so the score rests on more than one input.</string>
+
+    <string name="health_score_center_label">of 100</string>
+    <string name="health_score_description">Financial health score %1$d out of 100, rated %2$s, %3$s.</string>
+    <string name="health_rating_excellent">Excellent</string>
+    <string name="health_rating_good">Good</string>
+    <string name="health_rating_fair">Fair</string>
+    <string name="health_rating_needs_attention">Needs attention</string>
+    <string name="health_confidence_low">Low confidence</string>
+    <string name="health_confidence_medium">Medium confidence</string>
+    <string name="health_confidence_high">High confidence</string>
+    <string name="health_confidence_low_body">Built from a single completed month, so expect it to move as more history arrives.</string>
+    <string name="health_confidence_medium_body">Built from two or three completed months — enough for a direction, not yet a settled trend.</string>
+    <string name="health_confidence_high_body">Built from four or more completed months, so it describes a habit rather than a moment.</string>
+
+    <string name="health_pillars_title">What the score measures</string>
+    <string name="health_pillar_savings_title">Savings rate</string>
+    <string name="health_pillar_budget_title">Budget adherence</string>
+    <string name="health_pillar_runway_title">Emergency runway</string>
+    <string name="health_pillar_commitments_title">Fixed commitments</string>
+    <string name="health_pillar_savings_short">Savings</string>
+    <string name="health_pillar_budget_short">Budget</string>
+    <string name="health_pillar_runway_short">Runway</string>
+    <string name="health_pillar_commitments_short">Bills</string>
+    <string name="health_pillar_savings_value">You save %1$s of what you earn — the target is %2$s.</string>
+    <string name="health_pillar_budget_value">A typical month uses %1$s of your budget — the target is to stay inside it.</string>
+    <string name="health_pillar_runway_value">%1$s of cover — aim for %2$s.</string>
+    <string name="health_pillar_commitments_value">Fixed bills take %1$s of your income — the target is %2$s or less.</string>
+    <string name="health_pillar_score">%1$d / 100</string>
+    <string name="health_pillar_score_description">%1$s, %2$d out of 100</string>
+    <string name="health_pillar_weight">Carries %1$s of the score</string>
+    <string name="health_pillar_on_target">On target</string>
+    <string name="health_pillar_below_target">Below target</string>
+    <string name="health_pillar_not_measured">Not measured</string>
+    <string name="health_pillar_not_measured_short">Not set</string>
+    <string name="health_pillar_not_measured_description">%1$s, not measured yet</string>
+    <string name="health_pillar_not_measured_note">Its share of the score is spread across the pillars that can be measured, so nothing is lost here.</string>
+    <string name="health_unavailable_no_income">Log the money coming in and this pillar starts scoring — everything here is a share of income.</string>
+    <string name="health_unavailable_no_budget">Set a monthly budget and the app can say whether a typical month keeps to it.</string>
+    <string name="health_unavailable_no_savings_declared">Money in a savings account is never a transaction, so the app cannot see it. Tell it what you have set aside.</string>
+    <string name="health_unavailable_no_spending">Once there is spending to measure against, this shows how long your savings would last.</string>
+
+    <string name="health_next_step_title">Your next step</string>
+    <string name="health_next_step_gain">+%1$d points</string>
+    <string name="health_next_step_gain_description">Worth %1$d points</string>
+    <string name="health_step_free_up_cash">Free up %1$s a month</string>
+    <string name="health_step_free_up_cash_body">Keeping %1$s more each month would lift your savings rate to the target. %2$s is where most of your spending goes.</string>
+    <string name="health_step_free_up_cash_body_plain">Keeping %1$s more each month would lift your savings rate to the target.</string>
+    <string name="health_step_trim_to_budget">Trim %1$s a month</string>
+    <string name="health_step_trim_to_budget_body">A typical month runs %1$s past your budget. %2$s is where most of it goes.</string>
+    <string name="health_step_trim_to_budget_body_plain">A typical month runs %1$s past your budget.</string>
+    <string name="health_step_grow_buffer">Set aside %1$s more</string>
+    <string name="health_step_grow_buffer_body">That would take your emergency fund to %1$s of cover, which is the target.</string>
+    <string name="health_step_reduce_commitments">Reduce fixed bills by %1$s</string>
+    <string name="health_step_reduce_commitments_body">Recurring bills would then sit inside the share of income they are meant to take.</string>
+    <string name="health_next_step_clear_title">Every pillar is on target</string>
+    <string name="health_next_step_clear_body">Nothing needs changing right now. Keep logging and the score holds.</string>
+
+    <string name="health_action_add_transaction">Add a transaction</string>
+    <string name="health_action_set_budget">Set a budget</string>
+    <string name="health_action_add_savings">Enter savings balance</string>
+    <string name="health_action_update_savings">Update savings balance</string>
+    <string name="health_savings_title">Savings balance</string>
+    <string name="health_savings_body">Money sitting in a savings account never appears as a transaction, so the app cannot work it out. Enter it here and it stays on this device — it is never sent anywhere.</string>
+    <string name="health_savings_amount_label">Amount set aside</string>
+    <string name="health_savings_not_set">Not set</string>
+
+    <string name="health_card_hint">Tap for the full breakdown</string>
+    <string name="health_card_building_body">Keep logging — your score appears once there is enough to measure.</string>
+    <string name="health_months_value">%1$s months</string>
 
     <string name="time_logs_title">Time Logs</string>
     <string name="recent_history">Recent History</string>

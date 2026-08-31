@@ -35,6 +35,7 @@ import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.model.AppSettings
 import com.jamesalem.expensetracker.data.util.BiometricPromptManager
 import com.jamesalem.expensetracker.data.viewmodel.SettingsViewModel
+import com.jamesalem.expensetracker.ui.health.DeclaredSavingsDialog
 import com.jamesalem.expensetracker.ui.navigation.AppScreenTopBar
 import com.jamesalem.expensetracker.ui.setting.components.SettingsSectionHeader
 import com.jamesalem.expensetracker.ui.setting.dialogs.BackupSettingDialog
@@ -74,6 +75,7 @@ fun SettingsScreen(
     // Dialog states
     var showCurrencyPicker     by remember { mutableStateOf(false) }
     var showBudgetDialog       by remember { mutableStateOf(false) }
+    var showSavingsDialog      by remember { mutableStateOf(false) }
     var showCategoryDialog     by remember { mutableStateOf(false) }
     var showThemeDialog        by remember { mutableStateOf(false) }
     var showBackupDialog       by remember { mutableStateOf(false) }
@@ -156,7 +158,13 @@ fun SettingsScreen(
                         item { SettingsSectionHeader("General") }
                         item { CurrencySetting(appSettings, { showCurrencyPicker = true }, { showDecimalPlacesDialog = true }, { viewModel.setGroupingSeparator(it) }) }
                         item { SettingsSectionHeader("Budget") }
-                        item { BudgetSetting(appSettings, { showBudgetDialog = true }) }
+                        item {
+                            BudgetSetting(
+                                appSettings = appSettings,
+                                onBudgetClick = { showBudgetDialog = true },
+                                onSavingsClick = { showSavingsDialog = true }
+                            )
+                        }
                         item { SettingsSectionHeader(stringResource(R.string.categories)) }
                         item { CategorySetting(appSettings, onOpenCategories) }
                         item { SettingsSectionHeader(stringResource(R.string.appearance)) }
@@ -261,6 +269,14 @@ fun SettingsScreen(
                     showBudgetDialog = false
                 },
                 onDismiss = { showBudgetDialog = false }
+            )
+        }
+        if (showSavingsDialog) {
+            DeclaredSavingsDialog(
+                currentAmount = appSettings.declaredSavings,
+                currencyCode = appSettings.defaultCurrency,
+                onDismiss = { showSavingsDialog = false },
+                onSave = { amount -> viewModel.setDeclaredSavings(amount) }
             )
         }
         if (showCategoryDialog) {

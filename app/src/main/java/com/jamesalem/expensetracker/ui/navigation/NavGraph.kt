@@ -229,7 +229,13 @@ private fun NavGraphBuilder.insightsGraph(navController: NavHostController) {
         }
 
         pushedComposable(Route.FinancialHealth.route) {
-            FinancialHealthScreen(onBack = { navController.popBackStack() })
+            FinancialHealthScreen(
+                onBack = { navController.popBackStack() },
+                onAddTransaction = { navController.navigate(Route.TransactionForm.route) },
+                onOpenSettings = {
+                    navController.switchTab(TopLevelDestination.MORE, Route.Settings.route)
+                }
+            )
         }
     }
 }

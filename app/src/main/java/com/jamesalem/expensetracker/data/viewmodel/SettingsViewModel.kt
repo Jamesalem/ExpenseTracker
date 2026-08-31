@@ -147,6 +147,15 @@ class SettingsViewModel @Inject constructor(
         updateSettings(current.copy(useGroupingSeparator = useGrouping))
     }
 
+    /**
+     * Records what the user has set aside. Passing null clears it, which the health
+     * engine reads as "not told" rather than as a balance of zero.
+     */
+    fun setDeclaredSavings(amount: Double?) = viewModelScope.launch {
+        val current = appSettings.first()
+        updateSettings(current.copy(declaredSavings = amount?.coerceAtLeast(0.0)))
+    }
+
     fun setBudget(amount: Double, period: BudgetPeriod) = viewModelScope.launch {
         val current = appSettings.first()
         updateSettings(current.copy(budgetAmount = amount, budgetPeriod = period))
