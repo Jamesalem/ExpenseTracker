@@ -159,7 +159,7 @@ fun HomeScreen(
 
                 item {
                     HealthScoreCard(
-                        healthScore = success.healthScore,
+                        healthResult = success.healthResult,
                         onClick = onOpenFinancialHealth,
                         modifier = Modifier.padding(horizontal = Dimens.medium)
                     )

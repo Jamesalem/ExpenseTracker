@@ -170,7 +170,7 @@ fun DashboardScreen(
 
                     // Financial Health Score
                     HealthScoreCard(
-                        healthScore = state.healthScore,
+                        healthResult = state.healthResult,
                         onClick = onOpenFinancialHealth,
                         modifier = Modifier.fillMaxWidth()
                     )

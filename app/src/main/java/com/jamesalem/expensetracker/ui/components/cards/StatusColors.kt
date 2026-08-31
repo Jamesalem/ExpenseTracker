@@ -14,8 +14,8 @@ import com.jamesalem.expensetracker.ui.theme.extendedColors
  * Each card previously carried its own copy of the same four hex literals, so the bands
  * drifted apart as they were edited and none of them changed in dark mode — amber #F59E0B
  * on a #0F172A card is legible, but red #EF4444 beside it is not, and the two were being
- * treated as interchangeable. The engines' own `colorHex` values are ignored for the same
- * reason: a domain model has no way to know which theme is showing.
+ * treated as interchangeable. Colour is decided here rather than beside the engines for
+ * the same reason: a domain model has no way to know which theme is showing.
  */
 @Composable
 internal fun paceStatusColor(status: SafeSpendEngine.PaceStatus): Color {
