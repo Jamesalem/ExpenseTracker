@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.repository.SettingsRepository
 import com.jamesalem.expensetracker.data.util.SoundUtil
 import dagger.assisted.Assisted
@@ -21,7 +22,7 @@ class TimerWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         return try {
             val settings = settingsRepo.appSettings.firstOrNull() ?: return Result.success()
-            val taskTitle = inputData.getString("task_title") ?: "Focus Session"
+            val taskTitle = inputData.getString("task_title") ?: context.getString(R.string.notif_timer_default_task)
 
             SoundUtil.playCompletionSound(context, settings.timerSoundUri)
             TimerNotifier.show(context, taskTitle, settings.timerSoundUri)

@@ -3,6 +3,7 @@ package com.jamesalem.expensetracker.receivers
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.repository.SettingsRepository
 import com.jamesalem.expensetracker.workers.TimerNotifier
 import dagger.hilt.android.AndroidEntryPoint
@@ -21,7 +22,7 @@ class TimerReceiver : BroadcastReceiver() {
     lateinit var settingsRepo: SettingsRepository
 
     override fun onReceive(context: Context, intent: Intent) {
-        val taskTitle = intent.getStringExtra("task_title") ?: "Focus Session"
+        val taskTitle = intent.getStringExtra("task_title") ?: context.getString(R.string.notif_timer_default_task)
 
         // Reading the preferred sound suspends, and onReceive returning would let the
         // system tear the process down before the notification is posted. goAsync keeps

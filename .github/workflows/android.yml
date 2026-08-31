@@ -41,6 +41,11 @@ jobs:
       - name: Assemble debug
         run: ./gradlew assembleDebug --stacktrace
 
+      - name: Compile instrumentation tests
+        # Compiles androidTest without needing a device. The migration tests live there,
+        # and nothing else in the pipeline would catch them failing to build.
+        run: ./gradlew assembleDebugAndroidTest --stacktrace
+
       - name: Upload test report
         # Uploaded on failure too: the report is the only way to see which case broke.
         if: always()

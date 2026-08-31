@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Text for notifications and their channels.
+
+  Channel names and descriptions appear in Android's own settings UI, so they are as
+  user-facing as the notifications themselves and belong in resources rather than in the
+  worker that posts them.
+-->
+<resources>
+
+    <!-- Daily logging reminder -->
+    <string name="notif_channel_reminders">Daily reminders</string>
+    <string name="notif_channel_reminders_desc">Nudges to log your daily expenses</string>
+    <string name="notif_reminder_title">Nothing logged today</string>
+    <string name="notif_reminder_body">Add today\'s spending while you still remember it.</string>
+
+    <!-- Budget and bill summary -->
+    <string name="notif_channel_budget">Expense and budget alerts</string>
+    <string name="notif_channel_budget_desc">Daily updates on budget progress and bills falling due</string>
+    <string name="notif_budget_title">Your daily summary</string>
+    <string name="notif_budget_spent">Spent so far: %1$s</string>
+    <string name="notif_budget_remaining">%1$s left in your budget</string>
+    <string name="notif_budget_over">Over budget by %1$s</string>
+    <string name="notif_bills_due">Due today: %1$s</string>
+
+    <!-- Focus timer -->
+    <string name="notif_channel_timer">Timer alerts</string>
+    <string name="notif_channel_timer_desc">Alerts when a Pomodoro or task timer finishes</string>
+    <string name="notif_timer_title">Focus session complete</string>
+    <string name="notif_timer_body">%1$s is done. Time for a break.</string>
+    <string name="notif_timer_default_task">Focus session</string>
+
+</resources>

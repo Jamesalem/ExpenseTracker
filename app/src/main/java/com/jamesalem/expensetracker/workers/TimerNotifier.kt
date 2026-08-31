@@ -41,8 +41,8 @@ internal object TimerNotifier {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Focus Session Complete!")
-            .setContentText("Great job! '$taskTitle' focus time is up.")
+            .setContentTitle(context.getString(R.string.notif_timer_title))
+            .setContentText(context.getString(R.string.notif_timer_body, taskTitle))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
@@ -64,10 +64,10 @@ internal object TimerNotifier {
 
         val channel = NotificationChannel(
             channelId,
-            "Timer Alerts",
+            context.getString(R.string.notif_channel_timer),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Notifications for Pomodoro and Task timers"
+            description = context.getString(R.string.notif_channel_timer_desc)
             enableVibration(true)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
 
