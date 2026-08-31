@@ -20,6 +20,9 @@ All notable changes to Expense Tracker. Dates are release dates; versions follow
   totalled and shown per account.
 - **Screen privacy.** On by default: keeps your balances out of the app-switcher preview
   and blocks screenshots. Switchable in Settings.
+- **Editing a goal or a debt.** Both could only be created and deleted. Correcting a
+  mistyped amount meant deleting the record and entering it again, which for a debt threw
+  away every repayment logged against it.
 - Continuous integration running the unit tests, lint, a debug build and a minified release
   build on every push.
 
@@ -35,6 +38,17 @@ All notable changes to Expense Tracker. Dates are release dates; versions follow
   Anyone who tracked only spending previously sat at zero for ever with no visible cause.
 - PIN hashing moved from a single round of SHA-256 to PBKDF2, upgrading existing PINs on
   the next successful unlock.
+- **The app speaks one language throughout.** Around forty pieces of user-facing text were
+  written into Kotlin rather than into resources — every snackbar in settings, budgets and
+  categories, the biometric prompt, the spending-pace verdicts, and the titles the app
+  writes into your own ledger for a repayment or a tracked focus session. None of it could
+  be translated. The layers below the screen now report a typed reason and the screen
+  supplies the words, so a translation reaches all of it.
+- **Failures stop quoting the exception at you.** Messages like "Failed to save budget:
+  NullPointerException" told you nothing you could act on and were never translated. The
+  detail goes to the log; the message says what happened and what to do.
+- The version shown in Settings is read from the build. It had been typed in by hand and
+  was a release out of date.
 
 ### Fixed
 
@@ -55,6 +69,11 @@ All notable changes to Expense Tracker. Dates are release dates; versions follow
 ### Removed
 
 - Coil, which was declared as a dependency but never used.
+- The subscription price-creep check. It was written but never called from anywhere, so no
+  price rise was ever detected or shown; it also needed a payment history the app does not
+  keep. Removed rather than left as a feature the README claimed and the app did not have.
+- 141 strings that nothing referenced, left behind as the redesign replaced the screens
+  that used them.
 
 ## [1.0.0] — versionCode 1
 

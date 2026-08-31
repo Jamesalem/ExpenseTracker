@@ -214,7 +214,7 @@ Navigate to **Grow** $\rightarrow$ **Store Presence** $\rightarrow$ **Main Store
   - Debts: keep track of money you have lent to or borrowed from people, and settle it in parts.
   - Wallet balances: see Cash, Bank and any other account you use, separately.
   - Automatic categories: suggestions appear as you type, worked out on your device.
-  - Unusual spending alerts: spot spikes and creeping subscription prices.
+  - Unusual spending alerts: spot a charge that is out of character for its category.
   - Focus timer: Pomodoro and stopwatch sessions, with billable time convertible to income.
   - App lock: PIN or fingerprint, plus screen privacy that keeps balances out of the app switcher.
   - Full backups: export everything to a single file and restore it on any device.
@@ -248,27 +248,15 @@ The file will be at: `app/build/outputs/apk/release/app-release.apk`
 ### Step 2: Create a Release on GitHub
 1. Open your browser to: [https://github.com/Jamesalem/ExpenseTracker/releases](https://github.com/Jamesalem/ExpenseTracker/releases)
 2. Click **Draft a new release** (or **Create a new release**).
-3. **Choose a tag**: Type `v1.0.0` and click *Create new tag*.
+3. **Choose a tag**: type the version you are releasing, e.g. `v1.1.0`, and click
+   *Create new tag*. It must match `versionName` in `app/build.gradle.kts`.
 4. **Target**: `main`
-5. **Release title**: `Expense Tracker v1.0.0 — Production Release`
-6. **Description**:
-   ```markdown
-   ## What's New in v1.0.0
-   - 100% Offline Architecture (Zero internet permissions).
-   - Dynamic Safe-to-Spend Allowance & Burn Velocity Meter.
-   - Holt-Winters 30-Day Cashflow Forecasting & Runway Projection.
-   - Anomaly Detection (MAD Modified Z-Score) & Subscription Price Creep.
-   - Offline Bayesian Text Classifier for instant 1-tap categorization.
-   - Financial Health Hub (0-100 score with 4 resilience pillars).
-   - Productivity Yield Engine (Effective Hourly Yield & Focus Tracking).
-   - Multi-Account Wallets & Custom Tagging.
-   - Salted SHA-256 PIN Vault & Biometric Authentication.
-   - Automated Local Rolling Backups.
-
-   ### Downloads
-   - `ExpenseTracker-v1.0.0.apk` — Standalone signed APK for direct installation.
-   ```
-7. Drag and drop `app-release.apk` into the **Attach binaries** box (you can rename it to `ExpenseTracker-v1.0.0.apk`).
+5. **Release title**: `Expense Tracker v1.1.0`
+6. **Description**: take it from `CHANGELOG.md`, which is written for this purpose and is
+   the one place the release notes are maintained. Copy the section for this version rather
+   than writing a second list here, so the two cannot drift apart.
+7. Drag and drop `app-release.apk` into the **Attach binaries** box (you can rename it to
+   `ExpenseTracker-v1.1.0.apk`).
 8. Click **Publish release**.
 
 ---
