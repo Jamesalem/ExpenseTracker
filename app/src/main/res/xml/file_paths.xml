@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  Scoped to the single directory backups are written to. Sharing files-path "."
-  would expose the whole internal files dir (including the auto-backup rotation)
-  to any app granted a share URI.
--->
-<paths>
-    <files-path name="backups" path="backups/" />
-</paths>

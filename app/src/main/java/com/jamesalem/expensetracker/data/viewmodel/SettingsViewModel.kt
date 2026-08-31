@@ -3,7 +3,6 @@ package com.jamesalem.expensetracker.data.viewmodel
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.Constraints
@@ -40,7 +39,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -60,11 +58,6 @@ class SettingsViewModel @Inject constructor(
     private val workManager: WorkManager
 ) : ViewModel() {
 
-    private companion object {
-        // Matches the single <files-path> exposed in res/xml/file_paths.xml.
-        const val SHARED_BACKUP_DIR = "backups"
-    }
-
     sealed class SettingsUiState {
         data object Loading : SettingsUiState()
         data class Success(val settings: AppSettings) : SettingsUiState()
@@ -75,9 +68,6 @@ class SettingsViewModel @Inject constructor(
 
     private val _userMessage = MutableSharedFlow<String>()
     val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
-
-    private val _backupResult = MutableStateFlow<Pair<Boolean, Uri?>?>(null)
-    val backupResult: StateFlow<Pair<Boolean, Uri?>?> = _backupResult.asStateFlow()
 
     private val _restoreResult = MutableStateFlow<Pair<Boolean, String?>?>(null)
     val restoreResult: StateFlow<Pair<Boolean, String?>?> = _restoreResult.asStateFlow()
@@ -211,6 +201,15 @@ class SettingsViewModel @Inject constructor(
         updateSettings(current.copy(useAppLock = useLock, appLockPin = resolvedPin, useBiometrics = useBiometrics))
     }
 
+    /**
+     * Turns FLAG_SECURE on or off. MainActivity applies it from the same flow, so the
+     * change takes hold without a restart.
+     */
+    fun setSecureScreen(enabled: Boolean) = viewModelScope.launch {
+        val current = appSettings.first()
+        updateSettings(current.copy(secureScreen = enabled))
+    }
+
     fun setupNewPin(rawPin: String) = viewModelScope.launch {
         val current = appSettings.first()
         val hashedPin = if (rawPin.contains("$")) rawPin else hashPinOrNull(rawPin) ?: return@launch
@@ -308,29 +307,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun performBackup() {
-        viewModelScope.launch {
-            try {
-                val uri = withContext(Dispatchers.IO) {
-                    val json = backupManager.export()
-                    // Must live under the one directory file_paths.xml exposes. Sharing the
-                    // whole files dir instead would hand every granted app the auto-backup
-                    // rotation as well, so the file comes to the path rather than the
-                    // other way round.
-                    val dir = File(context.filesDir, SHARED_BACKUP_DIR).apply { mkdirs() }
-                    val file = File(dir, "expense_backup_${System.currentTimeMillis()}.json")
-                    file.writeText(json)
-                    FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
-                }
-                _backupResult.value = true to uri
-                _userMessage.emit("Backup created successfully")
-            } catch (e: Exception) {
-                _backupResult.value = false to null
-                _userMessage.emit("Failed to create backup: ${e.message}")
-            }
-        }
-    }
-
     fun performRestore(uri: Uri) {
         viewModelScope.launch {
             try {
@@ -382,7 +358,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun clearBackupResult() { _backupResult.value = null }
     fun clearRestoreResult() { _restoreResult.value = null }
 
     private suspend fun scheduleNotifications(

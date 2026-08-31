@@ -86,7 +86,6 @@ fun SettingsScreen(
     var showPinSetupDialog     by remember { mutableStateOf(false) }
     var showDecimalPlacesDialog by remember { mutableStateOf(false) }
 
-    val backupResult  by viewModel.backupResult.collectAsState()
     val restoreResult by viewModel.restoreResult.collectAsState()
 
     // Sound Picker Launcher
@@ -110,24 +109,6 @@ fun SettingsScreen(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let { viewModel.performRestore(it) }
-    }
-
-    // Handle results
-    LaunchedEffect(backupResult) {
-        backupResult?.let { (success, uri) ->
-            if (success && uri != null) {
-                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "application/json"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_backup)))
-                Toast.makeText(context, R.string.backup_success, Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, R.string.backup_failed, Toast.LENGTH_LONG).show()
-            }
-            viewModel.clearBackupResult()
-        }
     }
 
     LaunchedEffect(restoreResult) {
@@ -221,7 +202,8 @@ fun SettingsScreen(
                                         viewModel.setSecurity(useLock = appSettings.useAppLock, pin = appSettings.appLockPin, useBiometrics = false)
                                     }
                                 },
-                                onSecuritySettingsClick = { showSecurityDialog = true }
+                                onSecuritySettingsClick = { showSecurityDialog = true },
+                                onSecureScreenToggle = { viewModel.setSecureScreen(it) }
                             )
                         }
                         item { SettingsSectionHeader(stringResource(R.string.data_management)) }
