@@ -49,7 +49,12 @@ data class AppSettings(
     // Data Management
     val lastBackupTimestamp: Long? = null,
     val autoBackupEnabled: Boolean = false,
-    val autoBackupFrequency: BackupFrequency = BackupFrequency.WEEKLY
+    val autoBackupFrequency: BackupFrequency = BackupFrequency.WEEKLY,
+
+    // What the user has set aside, which the app cannot observe: money in a
+    // savings account is never a transaction here. Null means not yet told,
+    // which the health engine treats as unmeasurable rather than as zero.
+    val declaredSavings: Double? = null
 ) {
     // No validation here on purpose: Room hydrates rows written by older builds through
     // this constructor, and throwing would crash the app at launch with no way back in.

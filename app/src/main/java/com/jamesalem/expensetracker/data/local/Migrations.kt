@@ -203,3 +203,11 @@ val Migration15to16 = object : Migration(15, 16) {
         }
     }
 }
+
+// Migration 16 to 17 stores the savings balance the user declares, which the health
+// score needs and which no transaction can reveal.
+val Migration16to17 = object : Migration(16, 17) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `app_settings` ADD COLUMN `declaredSavings` REAL")
+    }
+}

@@ -28,6 +28,7 @@ import com.jamesalem.expensetracker.data.local.Migration12to13
 import com.jamesalem.expensetracker.data.local.Migration13to14
 import com.jamesalem.expensetracker.data.local.Migration14to15
 import com.jamesalem.expensetracker.data.local.Migration15to16
+import com.jamesalem.expensetracker.data.local.Migration16to17
 import com.jamesalem.expensetracker.data.repository.BudgetRepository
 import com.jamesalem.expensetracker.data.repository.BudgetRepositoryImpl
 import com.jamesalem.expensetracker.data.repository.CategoryRepository
@@ -66,7 +67,7 @@ object DatabaseModule {
                 Migration1to2, Migration2to3, Migration3to4, Migration4to5, Migration5to6,
                 Migration6to7, Migration7to8, Migration8to9, Migration9to10,
                 Migration10to11, Migration11to12, Migration12to13, Migration13to14,
-                Migration14to15, Migration15to16
+                Migration14to15, Migration15to16, Migration16to17
             )
             .build()
     }

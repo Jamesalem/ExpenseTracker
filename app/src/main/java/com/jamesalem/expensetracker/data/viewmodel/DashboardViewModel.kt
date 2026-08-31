@@ -53,7 +53,7 @@ class DashboardViewModel @Inject constructor(
             val safeSpendResult: SafeSpendEngine.SafeSpendResult,
             val cashflowForecast: CashflowForecaster.CashflowForecastResult,
             val anomalies: List<AnomalyDetector.AnomalyResult>,
-            val healthScore: FinancialHealthEngine.HealthScoreBreakdown
+            val healthResult: FinancialHealthEngine.HealthResult
         ) : DashboardUiState()
         data class Error(val message: String) : DashboardUiState()
     }
@@ -166,13 +166,17 @@ class DashboardViewModel @Inject constructor(
                     // 4. Anomaly Detection
                     val anomalies = AnomalyDetector.detectExpenseAnomalies(monthExpenses)
 
-                    // 5. Financial Health Scoring
-                    val healthScore = FinancialHealthEngine.computeHealthScore(
-                        monthlyIncome = totalIncome,
-                        monthlyExpense = totalSpent,
-                        monthlyBudget = currentBudget,
-                        monthlyRecurringBills = billsTotal,
-                        liquidSavings = totalLiquid
+                    // 5. Financial Health Scoring.
+                    // Deliberately built from completed months rather than the month on
+                    // screen: reading a month in progress made the score read excellent
+                    // on payday and poor by month end, for no change in behaviour.
+                    val healthResult = FinancialHealthEngine.evaluate(
+                        buildHealthInput(
+                            allExpenses = allExpenses,
+                            monthlyBudget = currentBudget,
+                            monthlyFixedCommitments = billsTotal,
+                            declaredSavings = settings.declaredSavings
+                        )
                     )
 
                     DashboardUiState.Success(
@@ -188,7 +192,7 @@ class DashboardViewModel @Inject constructor(
                         safeSpendResult = safeSpendResult,
                         cashflowForecast = cashflowForecast,
                         anomalies = anomalies,
-                        healthScore = healthScore
+                        healthResult = healthResult
                     )
                 }
             }
@@ -215,4 +219,55 @@ class DashboardViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Reduces the whole ledger to the handful of typical-month figures the health engine
+     * scores. Medians rather than means, so a single unusual month — a holiday, an annual
+     * bill, a bonus — shifts the score far less than it shifts the month it landed in.
+     */
+    private fun buildHealthInput(
+        allExpenses: List<Expense>,
+        monthlyBudget: Double,
+        monthlyFixedCommitments: Double,
+        declaredSavings: Double?
+    ): FinancialHealthEngine.HealthInput {
+        val thisMonth = YearMonth.now()
+        val byMonth = allExpenses.groupBy { YearMonth.from(it.date) }
+        // The month in progress is excluded: it is only ever a partial observation.
+        val completed = byMonth.filterKeys { it < thisMonth }
+
+        fun medianOf(type: Expense.ExpenseType): Double {
+            val totals = completed.values
+                .map { month -> month.filter { it.type == type }.sumOf { it.amount } }
+                .sorted()
+            if (totals.isEmpty()) return 0.0
+            val mid = totals.size / 2
+            return if (totals.size % 2 == 1) totals[mid] else (totals[mid - 1] + totals[mid]) / 2.0
+        }
+
+        val largestCategory = completed.values.flatten()
+            .filter { it.type == Expense.ExpenseType.EXPENSE }
+            .groupBy { it.category }
+            .mapValues { (_, items) -> items.sumOf { it.amount } }
+            .maxByOrNull { it.value }
+            ?.let { (name, total) ->
+                FinancialHealthEngine.CategorySpend(
+                    name = name,
+                    monthlyAmount = total / completed.size.coerceAtLeast(1)
+                )
+            }
+
+        return FinancialHealthEngine.HealthInput(
+            completedMonths = completed.size,
+            transactionCount = allExpenses.size,
+            typicalMonthlyIncome = medianOf(Expense.ExpenseType.INCOME),
+            typicalMonthlyExpense = medianOf(Expense.ExpenseType.EXPENSE) + monthlyFixedCommitments,
+            // A budget of zero means unset, which the engine must not read as a real limit.
+            monthlyBudget = monthlyBudget.takeIf { it > 0.0 },
+            monthlyFixedCommitments = monthlyFixedCommitments,
+            declaredSavings = declaredSavings,
+            largestCategory = largestCategory
+        )
+    }
+
 }
