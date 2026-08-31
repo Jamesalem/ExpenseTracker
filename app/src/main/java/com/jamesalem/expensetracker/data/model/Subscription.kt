@@ -21,5 +21,14 @@ data class Subscription(
     val nextDueDateString: String,
     val note: String? = null,
     val iconName: String = "Subscriptions",
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+
+    // Recurring income is the same shape as a recurring bill, differing only in which
+    // way the money moves. Salary is the single most predictable event in most budgets
+    // and, until it could be recorded here, the health score had no income to measure
+    // against and every ratio it reports was unavailable.
+    val direction: RecurringDirection = RecurringDirection.EXPENSE
 )
+
+@Serializable
+enum class RecurringDirection { INCOME, EXPENSE }

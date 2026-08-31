@@ -19,6 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.jamesalem.expensetracker.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -39,7 +41,7 @@ fun LoggingReminderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Daily Logging Reminder") },
+        title = { Text(stringResource(R.string.reminder_dialog_title)) },
         text = {
             Column {
                 Text(
@@ -52,7 +54,7 @@ fun LoggingReminderDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Enable Reminder")
+                    Text(stringResource(R.string.reminder_enable))
                     Switch(checked = isEnabled, onCheckedChange = { isEnabled = it })
                 }
 
@@ -61,7 +63,7 @@ fun LoggingReminderDialog(
                     OutlinedTextField(
                         value = time,
                         onValueChange = { time = it; error = null },
-                        label = { Text("Reminder Time (HH:mm)") },
+                        label = { Text(stringResource(R.string.reminder_time_label)) },
                         isError = error != null,
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.None,
@@ -84,12 +86,12 @@ fun LoggingReminderDialog(
                     onDismiss()
                 }
             }) {
-                Text("Save")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

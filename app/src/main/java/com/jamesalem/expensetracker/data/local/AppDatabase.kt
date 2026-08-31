@@ -8,12 +8,16 @@ import com.jamesalem.expensetracker.data.dao.BudgetDao
 import com.jamesalem.expensetracker.data.dao.CategoryDao
 import com.jamesalem.expensetracker.data.dao.ExpenseDao
 import com.jamesalem.expensetracker.data.dao.SettingsDao
+import com.jamesalem.expensetracker.data.dao.DebtDao
+import com.jamesalem.expensetracker.data.dao.SavingsGoalDao
 import com.jamesalem.expensetracker.data.dao.SubscriptionDao
 import com.jamesalem.expensetracker.data.dao.TimeEntryDao
 import com.jamesalem.expensetracker.data.model.AppSettings
 import com.jamesalem.expensetracker.data.model.Budget
 import com.jamesalem.expensetracker.data.model.Category
+import com.jamesalem.expensetracker.data.model.Debt
 import com.jamesalem.expensetracker.data.model.Expense
+import com.jamesalem.expensetracker.data.model.SavingsGoal
 import com.jamesalem.expensetracker.data.model.Subscription
 import com.jamesalem.expensetracker.data.model.TimeEntry
 
@@ -24,9 +28,11 @@ import com.jamesalem.expensetracker.data.model.TimeEntry
         Category::class,
         AppSettings::class,
         TimeEntry::class,
-        Subscription::class
+        Subscription::class,
+        SavingsGoal::class,
+        Debt::class
     ],
-    version = 17,
+    version = 18,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -37,4 +43,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun settingsDao(): SettingsDao
     abstract fun timeEntryDao(): TimeEntryDao
     abstract fun subscriptionDao(): SubscriptionDao
+    abstract fun savingsGoalDao(): SavingsGoalDao
+    abstract fun debtDao(): DebtDao
 }

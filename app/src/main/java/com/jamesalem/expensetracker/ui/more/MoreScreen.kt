@@ -21,8 +21,10 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,6 +53,8 @@ private const val TERMS_OF_SERVICE_URL =
 @Composable
 fun MoreScreen(
     onOpenSubscriptions: () -> Unit,
+    onOpenSavingsGoals: () -> Unit,
+    onOpenDebts: () -> Unit,
     onOpenTimeTracker: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -72,6 +76,18 @@ fun MoreScreen(
                 title = stringResource(R.string.subscriptions_title),
                 subtitle = stringResource(R.string.more_subscriptions_subtitle),
                 onClick = onOpenSubscriptions
+            )
+            NavigationRow(
+                icon = Icons.Filled.Savings,
+                title = stringResource(R.string.goals_title),
+                subtitle = stringResource(R.string.more_goals_subtitle),
+                onClick = onOpenSavingsGoals
+            )
+            NavigationRow(
+                icon = Icons.Filled.SwapHoriz,
+                title = stringResource(R.string.debts_title),
+                subtitle = stringResource(R.string.more_debts_subtitle),
+                onClick = onOpenDebts
             )
             NavigationRow(
                 icon = Icons.Filled.Timer,

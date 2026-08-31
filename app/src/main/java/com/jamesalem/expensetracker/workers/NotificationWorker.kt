@@ -21,6 +21,7 @@ import com.jamesalem.expensetracker.data.dao.SubscriptionDao
 import com.jamesalem.expensetracker.data.model.BudgetPeriod
 import com.jamesalem.expensetracker.data.model.Expense
 import com.jamesalem.expensetracker.data.repository.ExpenseRepository
+import com.jamesalem.expensetracker.data.util.CurrencyFormatter
 import com.jamesalem.expensetracker.data.repository.SettingsRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -73,7 +74,10 @@ class NotificationWorker @AssistedInject constructor(
 
             val finalMessage = if (dueSubs.isNotEmpty()) {
                 val names = dueSubs.joinToString { it.title }
-                "$notificationMessage | Bills Due Today: $names"
+                val billsLine = context.getString(R.string.notif_bills_due, names)
+                // BigTextStyle is already applied below, so a newline reads as two lines
+                // when expanded rather than being collapsed into one run-on sentence.
+                "$notificationMessage\n$billsLine"
             } else {
                 notificationMessage
             }
@@ -111,12 +115,21 @@ class NotificationWorker @AssistedInject constructor(
     ): String {
         val budgetLeft = budgetAmount - totalSpent
 
-        return if (budgetAmount <= 0) {
-            "Total spent so far: ${String.format(java.util.Locale.getDefault(), "%.2f", totalSpent)} $currency"
-        } else if (budgetLeft >= 0) {
-            "Budget status: ${String.format(java.util.Locale.getDefault(), "%.2f", budgetLeft)} $currency remaining"
-        } else {
-            "Budget Alert: Over budget by ${String.format(java.util.Locale.getDefault(), "%.2f", -budgetLeft)} $currency!"
+        // Formatted through CurrencyFormatter rather than a raw "%.2f" with the code
+        // appended, so the notification shows money the way the rest of the app does.
+        return when {
+            budgetAmount <= 0 -> context.getString(
+                R.string.notif_budget_spent,
+                CurrencyFormatter.format(totalSpent, currency)
+            )
+            budgetLeft >= 0 -> context.getString(
+                R.string.notif_budget_remaining,
+                CurrencyFormatter.format(budgetLeft, currency)
+            )
+            else -> context.getString(
+                R.string.notif_budget_over,
+                CurrencyFormatter.format(-budgetLeft, currency)
+            )
         }
     }
 
@@ -128,7 +141,7 @@ class NotificationWorker @AssistedInject constructor(
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Expense Tracker Summary")
+            .setContentTitle(context.getString(R.string.notif_budget_title))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -145,10 +158,10 @@ class NotificationWorker @AssistedInject constructor(
 
         val channel = NotificationChannel(
             channelId,
-            "Expense & Budget Alerts",
+            context.getString(R.string.notif_channel_budget),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Daily notifications for budget progress and recurring bill reminders"
+            description = context.getString(R.string.notif_channel_budget_desc)
             enableVibration(true)
         }
 

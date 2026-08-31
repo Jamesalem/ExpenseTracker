@@ -25,12 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.math.SafeSpendEngine
 import com.jamesalem.expensetracker.ui.components.AmountText
 import com.jamesalem.expensetracker.ui.components.AppCard
@@ -113,7 +115,7 @@ fun SafeSpendPulseCard(
                         .padding(horizontal = Dimens.smallPlus, vertical = Dimens.extraSmall)
                 ) {
                     Text(
-                        text = result.paceStatus.label,
+                        text = stringResource(result.paceStatus.labelRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = statusColor,
                         maxLines = 1
@@ -164,7 +166,7 @@ fun SafeSpendPulseCard(
                         )
                     }
                     Text(
-                        text = result.paceStatus.description,
+                        text = stringResource(result.paceStatus.descriptionRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -178,6 +180,11 @@ fun SafeSpendPulseCard(
                     .toFloat()
                     .coerceIn(0.05f, 1f)
 
+                val velocityLabel = stringResource(
+                    R.string.a11y_burn_velocity,
+                    String.format(Locale.getDefault(), "%.2f", result.burnVelocity)
+                )
+
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier
@@ -185,12 +192,7 @@ fun SafeSpendPulseCard(
                         .height(Dimens.small)
                         .clip(ChipShape)
                         .semantics {
-                            contentDescription = "Burn velocity " +
-                                String.format(
-                                    Locale.getDefault(),
-                                    "%.2f",
-                                    result.burnVelocity
-                                ) + " times the target pace"
+                            contentDescription = velocityLabel
                         },
                     color = statusColor,
                     trackColor = MaterialTheme.extendedColors.chartTrack,

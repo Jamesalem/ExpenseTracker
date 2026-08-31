@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -59,8 +60,26 @@ class ExpenseViewModel @Inject constructor(
 
     // Targeted flows for the Dashboard
     val recentExpenses: Flow<List<Expense>> = expenseRepo.observeRecentExpenses(6)
-    val totalIncome: Flow<Double> = expenseRepo.observeTotalIncome()
-    val totalExpense: Flow<Double> = expenseRepo.observeTotalExpense()
+    // Totals follow the user's base currency. Anything recorded in another currency is
+    // counted by [foreignCurrencyCount] instead of being added to a figure it cannot
+    // meaningfully join.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val totalIncome: Flow<Double> = settingsRepo.appSettings
+        .map { it.defaultCurrency }
+        .distinctUntilChanged()
+        .flatMapLatest { expenseRepo.observeTotalIncomeIn(it) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val totalExpense: Flow<Double> = settingsRepo.appSettings
+        .map { it.defaultCurrency }
+        .distinctUntilChanged()
+        .flatMapLatest { expenseRepo.observeTotalExpenseIn(it) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val foreignCurrencyCount: Flow<Int> = settingsRepo.appSettings
+        .map { it.defaultCurrency }
+        .distinctUntilChanged()
+        .flatMapLatest { expenseRepo.observeForeignCurrencyCount(it) }
 
     fun getExpenseById(id: Long): Flow<Expense?> = expenseRepo.observeExpenseById(id)
 

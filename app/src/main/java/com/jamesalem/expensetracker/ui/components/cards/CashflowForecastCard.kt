@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.math.CashflowForecaster
 import com.jamesalem.expensetracker.data.util.CurrencyFormatter
 import com.jamesalem.expensetracker.ui.components.AppCard
@@ -30,6 +31,7 @@ import com.jamesalem.expensetracker.ui.components.appCardInsetColor
 import com.jamesalem.expensetracker.ui.components.charts.Sparkline
 import com.jamesalem.expensetracker.ui.theme.Dimens
 import com.jamesalem.expensetracker.ui.theme.extendedColors
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun CashflowForecastCard(
@@ -102,9 +104,14 @@ fun CashflowForecastCard(
             Sparkline(
                 values = projection,
                 lineColor = runwayTint,
-                contentDescription = "Projected balance over the next " +
-                    "${projection.size} days, ending at " +
-                    "${forecast.forecastedEndOfMonthBalance.toLong()}."
+                contentDescription = stringResource(
+                    R.string.a11y_forecast_sparkline,
+                    projection.size,
+                    CurrencyFormatter.format(
+                        forecast.forecastedEndOfMonthBalance,
+                        currencyCode
+                    )
+                )
             )
         }
 

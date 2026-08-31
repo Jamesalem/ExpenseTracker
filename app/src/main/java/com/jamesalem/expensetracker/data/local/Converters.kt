@@ -4,7 +4,9 @@ package com.jamesalem.expensetracker.data.local
 import androidx.room.TypeConverter
 import com.jamesalem.expensetracker.data.model.BackupFrequency
 import com.jamesalem.expensetracker.data.model.BudgetPeriod
+import com.jamesalem.expensetracker.data.model.DebtDirection
 import com.jamesalem.expensetracker.data.model.Expense
+import com.jamesalem.expensetracker.data.model.RecurringDirection
 import com.jamesalem.expensetracker.data.model.ThemeMode
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -61,6 +63,18 @@ class Converters {
 
     @TypeConverter fun fromExpenseType(type: Expense.ExpenseType?): String? =
         type?.name
+
+    @TypeConverter fun toDebtDirection(value: String?): DebtDirection? =
+        value?.let { runCatching { DebtDirection.valueOf(it) }.getOrNull() }
+
+    @TypeConverter fun fromDebtDirection(direction: DebtDirection?): String? =
+        direction?.name
+
+    @TypeConverter fun toRecurringDirection(value: String?): RecurringDirection? =
+        value?.let { runCatching { RecurringDirection.valueOf(it) }.getOrNull() }
+
+    @TypeConverter fun fromRecurringDirection(direction: RecurringDirection?): String? =
+        direction?.name
 
     // List<String> ↔ comma‑separated
     @TypeConverter fun fromStringList(list: List<String>?): String? =

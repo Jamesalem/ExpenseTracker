@@ -8,14 +8,15 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.jamesalem.expensetracker.R
 
 class BiometricPromptManager(
     private val activity: FragmentActivity
 ) {
 
     fun showBiometricPrompt(
-        title: String = "Unlock Expense Tracker",
-        subtitle: String = "Authenticate to access your private financial data",
+        title: String = activity.getString(R.string.biometric_prompt_title),
+        subtitle: String = activity.getString(R.string.biometric_prompt_subtitle),
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -37,7 +38,7 @@ class BiometricPromptManager(
 
                     override fun onAuthenticationFailed() {
                         super.onAuthenticationFailed()
-                        onError("Authentication failed. Please try again.")
+                        onError(activity.getString(R.string.biometric_failed_retry))
                     }
                 }
             )
@@ -55,12 +56,14 @@ class BiometricPromptManager(
 
             // Do not call setNegativeButtonText if DEVICE_CREDENTIAL is set to avoid IllegalArgumentException
             if ((allowedAuthenticators and DEVICE_CREDENTIAL) == 0) {
-                promptInfoBuilder.setNegativeButtonText("Cancel")
+                promptInfoBuilder.setNegativeButtonText(activity.getString(R.string.biometric_cancel))
             }
 
             prompt.authenticate(promptInfoBuilder.build())
         } catch (e: Exception) {
-            onError(e.localizedMessage ?: "Biometric authentication error")
+            // localizedMessage comes from the platform in the device language; the
+            // fallback has to be a resource so it is not the one English string left.
+            onError(e.localizedMessage ?: activity.getString(R.string.biometric_error_generic))
         }
     }
 

@@ -155,7 +155,7 @@ Navigate to **Policy and Programs** $\rightarrow$ **App Content** in the left me
   *(or your GitHub repository markdown URL)*
 
 #### B. Data Safety Form (Exact Answers for 100% Offline App)
-Because ExpenseTracker has **zero internet permissions**, answer as follows:
+Because Expense Tracker has **zero internet permissions**, answer as follows:
 * **"Does your app collect or share any of the required user data types?"** $\rightarrow$ Select **NO**.
 * **Result**: Play Store will display:
   > ✅ *"No data collected — The developer says this app doesn't collect user data"*
@@ -195,24 +195,29 @@ Navigate to **Grow** $\rightarrow$ **Store Presence** $\rightarrow$ **Main Store
 ### 1. Text Details
 * **App Name**: `Expense Tracker - Offline Budget & Focus`
 * **Short Description** (up to 80 chars):
-  `100% offline personal expense tracker, cash flow forecaster & focus timer.`
+  `Offline expense tracker with budgets, savings goals, debts and a focus timer.`
 * **Full Description** (up to 4000 chars):
   ```text
-  Take full control of your personal finances and productivity with 100% privacy and zero cloud dependence.
+  Take control of your money and your time, with no account, no cloud, and no tracking.
 
-  ExpenseTracker is a high-performance, offline personal budgeting and time-tracking tool powered by on-device mathematical models. Your data never leaves your physical device.
+  Expense Tracker is an offline personal budgeting and time-tracking app. It has no internet
+  permission at all, so your financial records physically cannot leave your device.
 
   KEY FEATURES:
-  • 100% Offline & Private: Zero internet permissions required. No tracking, no servers, zero data collection.
-  • Dynamic Safe-to-Spend: Live daily allowance meter and burn velocity pace gauge.
-  • 30-Day Cash Flow Forecasting: Predictive runway estimation powered by Holt-Winters exponential smoothing.
-  • Financial Health Hub: Comprehensive 0–100 Financial Health Index across Savings, Budget, Runway, and Fixed Burden.
-  • Multi-Wallet Accounts: Manage Cash, Bank Accounts, Credit Cards, and Savings.
-  • Offline Bayesian Categorization: Real-time 1-tap category prediction chips as you type.
-  • Statistical Anomaly Alerts: Spot sudden spending spikes and recurring subscription price creep.
-  • Productivity & Focus: Integrated Pomodoro and stopwatch timer calculating your true Effective Hourly Yield (EHY).
-  • Encrypted Local Vault: Protect your records with salted SHA-256 PIN hashing and biometric authentication.
-  • Automated Local Backups: Scheduled rolling backups and manual JSON/CSV export.
+  - Completely offline and private: no internet permission, no account, no ads, no analytics.
+  - Financial health score: a 0 to 100 read on your savings rate, budget, emergency buffer and
+    fixed commitments, with the single change that would improve it most and what it is worth.
+  - Safe-to-spend: a live daily allowance based on what is left and how fast you are spending.
+  - Cash flow forecast: a 30-day projection of your balance and how long your money lasts.
+  - Recurring bills and income: record your salary and your subscriptions once.
+  - Savings goals: set a target and a date, and see the monthly amount that gets you there.
+  - Debts: keep track of money you have lent to or borrowed from people, and settle it in parts.
+  - Wallet balances: see Cash, Bank and any other account you use, separately.
+  - Automatic categories: suggestions appear as you type, worked out on your device.
+  - Unusual spending alerts: spot a charge that is out of character for its category.
+  - Focus timer: Pomodoro and stopwatch sessions, with billable time convertible to income.
+  - App lock: PIN or fingerprint, plus screen privacy that keeps balances out of the app switcher.
+  - Full backups: export everything to a single file and restore it on any device.
   ```
 
 ### 2. Graphic Asset Specifications
@@ -233,32 +238,25 @@ To provide direct standalone APK downloads on your GitHub repository:
 ```powershell
 .\gradlew assembleRelease
 ```
+
+> [!IMPORTANT]
+> Before any upload, install the **release** build and exercise export and restore on it.
+> CI assembles an unsigned release on every push, which proves R8 does not strip anything
+> the ProGuard rules should keep, but only a device run proves the data path end to end.
 The file will be at: `app/build/outputs/apk/release/app-release.apk`
 
 ### Step 2: Create a Release on GitHub
 1. Open your browser to: [https://github.com/Jamesalem/ExpenseTracker/releases](https://github.com/Jamesalem/ExpenseTracker/releases)
 2. Click **Draft a new release** (or **Create a new release**).
-3. **Choose a tag**: Type `v1.0.0` and click *Create new tag*.
+3. **Choose a tag**: type the version you are releasing, e.g. `v1.1.0`, and click
+   *Create new tag*. It must match `versionName` in `app/build.gradle.kts`.
 4. **Target**: `main`
-5. **Release title**: `Expense Tracker v1.0.0 — Production Release`
-6. **Description**:
-   ```markdown
-   ## What's New in v1.0.0
-   - 100% Offline Architecture (Zero internet permissions).
-   - Dynamic Safe-to-Spend Allowance & Burn Velocity Meter.
-   - Holt-Winters 30-Day Cashflow Forecasting & Runway Projection.
-   - Anomaly Detection (MAD Modified Z-Score) & Subscription Price Creep.
-   - Offline Bayesian Text Classifier for instant 1-tap categorization.
-   - Financial Health Hub (0-100 score with 4 resilience pillars).
-   - Productivity Yield Engine (Effective Hourly Yield & Focus Tracking).
-   - Multi-Account Wallets & Custom Tagging.
-   - Salted SHA-256 PIN Vault & Biometric Authentication.
-   - Automated Local Rolling Backups.
-
-   ### Downloads
-   - `ExpenseTracker-v1.0.0.apk` — Standalone signed APK for direct installation.
-   ```
-7. Drag and drop `app-release.apk` into the **Attach binaries** box (you can rename it to `ExpenseTracker-v1.0.0.apk`).
+5. **Release title**: `Expense Tracker v1.1.0`
+6. **Description**: take it from `CHANGELOG.md`, which is written for this purpose and is
+   the one place the release notes are maintained. Copy the section for this version rather
+   than writing a second list here, so the two cannot drift apart.
+7. Drag and drop `app-release.apk` into the **Attach binaries** box (you can rename it to
+   `ExpenseTracker-v1.1.0.apk`).
 8. Click **Publish release**.
 
 ---

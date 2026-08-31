@@ -67,8 +67,8 @@ class LoggingReminderWorker @AssistedInject constructor(
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Forget something?")
-            .setContentText("You haven't logged any expenses today. Keep your records up to date!")
+            .setContentTitle(context.getString(R.string.notif_reminder_title))
+            .setContentText(context.getString(R.string.notif_reminder_body))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -81,8 +81,8 @@ class LoggingReminderWorker @AssistedInject constructor(
 
     private fun createReminderChannel(channelId: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Daily Reminders"
-            val descriptionText = "Nudges to log your daily expenses"
+            val name = context.getString(R.string.notif_channel_reminders)
+            val descriptionText = context.getString(R.string.notif_channel_reminders_desc)
             val importance = NotificationManager.IMPORTANCE_DEFAULT
             val channel = NotificationChannel(channelId, name, importance).apply {
                 description = descriptionText

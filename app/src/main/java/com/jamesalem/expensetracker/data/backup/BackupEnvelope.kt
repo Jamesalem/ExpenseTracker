@@ -7,6 +7,8 @@ import com.jamesalem.expensetracker.data.model.Budget
 import com.jamesalem.expensetracker.data.model.BudgetPeriod
 import com.jamesalem.expensetracker.data.model.Category
 import com.jamesalem.expensetracker.data.model.Expense
+import com.jamesalem.expensetracker.data.model.Debt
+import com.jamesalem.expensetracker.data.model.SavingsGoal
 import com.jamesalem.expensetracker.data.model.Subscription
 import com.jamesalem.expensetracker.data.model.ThemeMode
 import com.jamesalem.expensetracker.data.model.TimeEntry
@@ -17,7 +19,9 @@ import java.time.DayOfWeek
  * Version of the backup format this build writes. Bump it whenever a change would make
  * an older build misread a newer file; import refuses anything above this number.
  */
-const val BACKUP_SCHEMA_VERSION = 1
+// Bumped to 2 when savings goals and debts joined the export. Version 1 files
+// still open: the new lists simply default to empty.
+const val BACKUP_SCHEMA_VERSION = 2
 
 /**
  * Everything a restore needs to rebuild the user's data, wrapped in a version header so
@@ -33,6 +37,8 @@ data class BackupEnvelope(
     val budgets: List<Budget> = emptyList(),
     val subscriptions: List<Subscription> = emptyList(),
     val timeEntries: List<TimeEntry> = emptyList(),
+    val savingsGoals: List<SavingsGoal> = emptyList(),
+    val debts: List<Debt> = emptyList(),
     val settings: BackupSettings = BackupSettings()
 )
 

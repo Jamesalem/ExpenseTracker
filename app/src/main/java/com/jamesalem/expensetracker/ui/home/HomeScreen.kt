@@ -121,7 +121,12 @@ fun HomeScreen(
     }
 
     Scaffold(
-        topBar = { HomeAppBar(onNotificationsClick = { showNotificationSheet = true }) },
+        topBar = {
+            HomeAppBar(
+                needsAttention = !settings.enableNotifications,
+                onNotificationsClick = { showNotificationSheet = true }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddTransaction,
@@ -202,12 +207,17 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeAppBar(onNotificationsClick: () -> Unit) {
+fun HomeAppBar(needsAttention: Boolean, onNotificationsClick: () -> Unit) {
     AppTabTopBar(
         title = stringResource(R.string.nav_home),
         actions = {
             IconButton(onClick = onNotificationsClick) {
-                BadgedBox(badge = { Badge { Text("!") } }) {
+                // The badge used to show unconditionally, which taught people to ignore
+                // it. It now appears only when reminders are switched off, which is the
+                // one thing on this sheet that actually wants the user's attention.
+                BadgedBox(
+                    badge = { if (needsAttention) Badge() }
+                ) {
                     Icon(
                         Icons.Filled.Notifications,
                         contentDescription = stringResource(R.string.notifications),

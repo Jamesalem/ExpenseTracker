@@ -22,7 +22,7 @@ Expense Tracker is architected from the ground up to operate **completely offlin
 
 ## 2. Information You Enter & Local Storage
 
-All data entered into Expense Tracker—including transactions, income, expenses, categories, tags, multi-wallet accounts, budgets, subscriptions, and focus time logs—is stored **locally and exclusively on your physical device** in a private SQLite/Room database (`AppDatabase` v15).
+All data entered into Expense Tracker—including transactions, income, expenses, categories, tags, wallet accounts, budgets, recurring bills and income, focus time logs, savings goals, and records of money lent or borrowed—is stored **locally and exclusively on your physical device** in a private SQLite/Room database.
 
 * **On-Device Mathematical Processing:** All financial algorithms, including Cash Flow Forecasting (Holt-Winters), Safe-to-Spend velocity calculations, Anomaly Detection (MAD / Modified Z-Score), Bayesian category predictions, and Financial Health scoring, execute locally on your device's CPU with zero cloud dependencies.
 * **PIN & Vault Security:** If you choose to enable the App Lock/Vault feature, your PIN is never stored in plaintext. It is cryptographically hashed on-device using SHA-256 with a unique 16-byte cryptographically random salt.
@@ -41,6 +41,11 @@ Expense Tracker requests only the minimal set of operating system permissions st
 | **`SCHEDULE_EXACT_ALARM`** | Triggers Pomodoro focus session alarms at the exact moment your session ends. If the system denies exact alarms, the app falls back to an inexact alarm rather than requesting a restricted permission. |
 | **`VIBRATE`** | Provides tactile haptic feedback during stopwatch and timer interactions. |
 | **Storage Access (SAF / Document Picker)** | Used solely when you explicitly tap **Export Backup** or **Restore Backup** via the Android Storage Access Framework. No storage permission is requested; the system file picker grants access to the single file you choose. |
+
+**Screen privacy.** By default the app sets `FLAG_SECURE`, which keeps your balances
+out of the preview Android shows in the app switcher and prevents screenshots of the
+app. You can turn this off in Settings if you would rather be able to screenshot your
+own records.
 
 The app declares **no `INTERNET` permission**. This is enforced in the manifest with an explicit `tools:node="remove"` directive, so no future dependency can reintroduce network access without that file visibly changing.
 

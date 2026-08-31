@@ -4,7 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -28,8 +29,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Wallet
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,17 +60,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.model.AppSettings
+import com.jamesalem.expensetracker.data.model.BillingCycle
+import com.jamesalem.expensetracker.data.model.RecurringDirection
 import com.jamesalem.expensetracker.data.model.Subscription
 import com.jamesalem.expensetracker.data.util.CurrencyFormatter
 import com.jamesalem.expensetracker.data.viewmodel.SettingsViewModel
 import com.jamesalem.expensetracker.data.viewmodel.SubscriptionViewModel
+import com.jamesalem.expensetracker.ui.components.AmountText
+import com.jamesalem.expensetracker.ui.components.AppCard
+import com.jamesalem.expensetracker.ui.components.EmptyState
+import com.jamesalem.expensetracker.ui.components.SectionHeader
+import com.jamesalem.expensetracker.ui.components.StatTile
+import com.jamesalem.expensetracker.ui.components.appCardInsetColor
 import com.jamesalem.expensetracker.ui.navigation.AppScreenTopBar
 import com.jamesalem.expensetracker.ui.theme.Dimens
 import com.jamesalem.expensetracker.ui.theme.Shapes
+import com.jamesalem.expensetracker.ui.theme.extendedColors
+
+/** Category a recurring income entry is filed under, matching the seeded income list. */
+private const val INCOME_CATEGORY = "Salary & Wages"
+private const val EXPENSE_CATEGORY = "Subscriptions"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,14 +92,16 @@ fun SubscriptionScreen(
     settingsViewModel: SettingsViewModel = hiltViewModel()
 ) {
     val subscriptions by subscriptionViewModel.subscriptions.collectAsState()
-    val totalMonthlyCost by subscriptionViewModel.totalMonthlyCost.collectAsState()
+    val monthlyBills by subscriptionViewModel.monthlyBillsTotal.collectAsState()
+    val monthlyIncome by subscriptionViewModel.monthlyIncomeTotal.collectAsState()
     val settings by settingsViewModel.appSettings.collectAsState(initial = AppSettings())
     val haptic = LocalHapticFeedback.current
 
     var showAddCard by remember { mutableStateOf(false) }
     var subTitle by remember { mutableStateOf("") }
     var subAmountText by remember { mutableStateOf("") }
-    var subBillingCycle by remember { mutableStateOf("MONTHLY") }
+    var subBillingCycle by remember { mutableStateOf(BillingCycle.MONTHLY) }
+    var subDirection by remember { mutableStateOf(RecurringDirection.EXPENSE) }
 
     Scaffold(
         topBar = {
@@ -99,9 +112,9 @@ fun SubscriptionScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { 
+                onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    showAddCard = !showAddCard 
+                    showAddCard = !showAddCard
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -122,8 +135,9 @@ fun SubscriptionScreen(
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
             item {
-                TotalSubscriptionCard(
-                    totalMonthlyCost = totalMonthlyCost ?: 0.0,
+                RecurringTotalsCard(
+                    monthlyIncome = monthlyIncome,
+                    monthlyBills = monthlyBills,
                     settings = settings
                 )
             }
@@ -134,13 +148,15 @@ fun SubscriptionScreen(
                     enter = expandVertically(),
                     exit = shrinkVertically()
                 ) {
-                    NewSubscriptionCard(
+                    NewRecurringEntryCard(
                         title = subTitle,
                         onTitleChange = { subTitle = it },
                         amount = subAmountText,
                         onAmountChange = { subAmountText = it },
                         cycle = subBillingCycle,
                         onCycleChange = { subBillingCycle = it },
+                        direction = subDirection,
+                        onDirectionChange = { subDirection = it },
                         onSave = {
                             val amt = subAmountText.toDoubleOrNull() ?: 0.0
                             if (subTitle.isNotBlank() && amt > 0) {
@@ -148,10 +164,15 @@ fun SubscriptionScreen(
                                 subscriptionViewModel.addSubscription(
                                     title = subTitle,
                                     amount = amt,
-                                    category = "Subscriptions",
-                                    billingCycle = subBillingCycle,
+                                    category = if (subDirection == RecurringDirection.INCOME) {
+                                        INCOME_CATEGORY
+                                    } else {
+                                        EXPENSE_CATEGORY
+                                    },
+                                    billingCycle = subBillingCycle.name,
                                     nextDueDateString = "",
-                                    note = null
+                                    note = null,
+                                    direction = subDirection
                                 )
                                 subTitle = ""
                                 subAmountText = ""
@@ -164,12 +185,17 @@ fun SubscriptionScreen(
 
             if (subscriptions.isEmpty() && !showAddCard) {
                 item {
-                    EmptySubscriptionsView(modifier = Modifier.fillParentMaxHeight(0.6f))
+                    EmptyState(
+                        icon = Icons.Outlined.Autorenew,
+                        title = stringResource(R.string.recurring_empty_title),
+                        body = stringResource(R.string.recurring_empty_body),
+                        modifier = Modifier.fillParentMaxHeight(0.6f)
+                    )
                 }
             } else if (subscriptions.isNotEmpty()) {
                 item {
                     Text(
-                        stringResource(R.string.active_subscriptions, subscriptions.size),
+                        stringResource(R.string.recurring_list_header, subscriptions.size),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.padding(16.dp)
                     )
@@ -179,13 +205,13 @@ fun SubscriptionScreen(
                     SubscriptionRowItem(
                         subscription = sub,
                         settings = settings,
-                        onDelete = { 
+                        onDelete = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            subscriptionViewModel.deleteSubscription(sub.id) 
+                            subscriptionViewModel.deleteSubscription(sub.id)
                         },
-                        onPay = { 
+                        onPay = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            subscriptionViewModel.payAndRecordExpense(sub, settings.defaultCurrency) 
+                            subscriptionViewModel.payAndRecordExpense(sub, settings.defaultCurrency)
                         }
                     )
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -196,13 +222,23 @@ fun SubscriptionScreen(
 }
 
 @Composable
-fun NewSubscriptionCard(
+private fun cycleLabel(cycle: BillingCycle): String = when (cycle) {
+    BillingCycle.WEEKLY -> stringResource(R.string.recurring_cycle_weekly)
+    BillingCycle.MONTHLY -> stringResource(R.string.recurring_cycle_monthly)
+    BillingCycle.QUARTERLY -> stringResource(R.string.recurring_cycle_quarterly)
+    BillingCycle.YEARLY -> stringResource(R.string.recurring_cycle_yearly)
+}
+
+@Composable
+fun NewRecurringEntryCard(
     title: String,
     onTitleChange: (String) -> Unit,
     amount: String,
     onAmountChange: (String) -> Unit,
-    cycle: String,
-    onCycleChange: (String) -> Unit,
+    cycle: BillingCycle,
+    onCycleChange: (BillingCycle) -> Unit,
+    direction: RecurringDirection,
+    onDirectionChange: (RecurringDirection) -> Unit,
     onSave: () -> Unit
 ) {
     Card(
@@ -214,46 +250,72 @@ fun NewSubscriptionCard(
     ) {
         Column(modifier = Modifier.padding(Dimens.medium), verticalArrangement = Arrangement.spacedBy(Dimens.small)) {
             Text(
-                stringResource(R.string.add_recurring_expense),
+                stringResource(R.string.recurring_add_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
 
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.extraSmall)) {
+                Text(stringResource(R.string.recurring_type_label), style = MaterialTheme.typography.labelSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.small)) {
+                    FilterChip(
+                        selected = direction == RecurringDirection.EXPENSE,
+                        onClick = { onDirectionChange(RecurringDirection.EXPENSE) },
+                        label = { Text(stringResource(R.string.recurring_type_expense)) }
+                    )
+                    FilterChip(
+                        selected = direction == RecurringDirection.INCOME,
+                        onClick = { onDirectionChange(RecurringDirection.INCOME) },
+                        label = { Text(stringResource(R.string.recurring_type_income)) }
+                    )
+                }
+            }
+
             OutlinedTextField(
                 value = title,
                 onValueChange = onTitleChange,
-                label = { Text(stringResource(R.string.service_name)) },
-                placeholder = { Text(stringResource(R.string.service_name_hint)) },
+                label = { Text(stringResource(R.string.recurring_name_label)) },
+                placeholder = {
+                    Text(
+                        if (direction == RecurringDirection.INCOME) {
+                            stringResource(R.string.recurring_name_hint_income)
+                        } else {
+                            stringResource(R.string.recurring_name_hint_expense)
+                        }
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 shape = Shapes.medium,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = onAmountChange,
-                    label = { Text(stringResource(R.string.amount)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    shape = Shapes.medium
-                )
+            OutlinedTextField(
+                value = amount,
+                onValueChange = onAmountChange,
+                label = { Text(stringResource(R.string.amount)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = Shapes.medium
+            )
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.billing_cycle), style = MaterialTheme.typography.labelSmall)
-                    Row {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.extraSmall)) {
+                Text(stringResource(R.string.billing_cycle), style = MaterialTheme.typography.labelSmall)
+                // Four cadences do not fit across a narrow phone, and dropping two of them
+                // is how weekly and quarterly stayed unreachable while the enum supported
+                // them all along.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.small)
+                ) {
+                    BillingCycle.entries.forEach { option ->
                         FilterChip(
-                            selected = cycle == "MONTHLY",
-                            onClick = { onCycleChange("MONTHLY") },
-                            label = { Text(stringResource(R.string.monthly)) }
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        FilterChip(
-                            selected = cycle == "YEARLY",
-                            onClick = { onCycleChange("YEARLY") },
-                            label = { Text(stringResource(R.string.yearly)) }
+                            selected = cycle == option,
+                            onClick = { onCycleChange(option) },
+                            label = { Text(cycleLabel(option)) }
                         )
                     }
                 }
@@ -266,82 +328,59 @@ fun NewSubscriptionCard(
             ) {
                 Icon(Icons.Default.Check, null)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.save_subscription), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.recurring_save), fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
+/**
+ * Recurring income and recurring bills, totalled apart.
+ *
+ * Reporting one figure for both would net a salary against the bills it pays and call the
+ * remainder a commitment, which is neither number the user came here for.
+ */
 @Composable
-fun EmptySubscriptionsView(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            Icons.Default.Refresh, 
-            contentDescription = null, 
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.no_subscriptions_title), style = MaterialTheme.typography.titleMedium)
-        Text(
-            stringResource(R.string.no_subscriptions_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
+fun RecurringTotalsCard(
+    monthlyIncome: Double,
+    monthlyBills: Double,
+    settings: AppSettings,
+    modifier: Modifier = Modifier
+) {
+    val extended = MaterialTheme.extendedColors
+    val insetColor = appCardInsetColor()
 
-@Composable
-fun TotalSubscriptionCard(totalMonthlyCost: Double, settings: AppSettings) {
-    val emeraldGradient = remember {
-        androidx.compose.ui.graphics.Brush.linearGradient(
-            listOf(Color(0xFF10B981), Color(0xFF059669))
+    AppCard(modifier = modifier.padding(Dimens.medium)) {
+        SectionHeader(
+            title = stringResource(R.string.recurring_totals_title),
+            subtitle = stringResource(R.string.recurring_totals_subtitle)
         )
-    }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-            .clip(Shapes.large)
-            .background(emeraldGradient)
-            .padding(Dimens.large)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.Wallet,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Spacer(Modifier.width(Dimens.medium))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.monthly_commitment),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color.White.copy(alpha = 0.85f)
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    CurrencyFormatter.format(totalMonthlyCost, settings.defaultCurrency),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
-                    color = Color.White
-                )
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.smallPlus)) {
+            StatTile(
+                label = stringResource(R.string.recurring_monthly_income),
+                value = CurrencyFormatter.format(
+                    amount = monthlyIncome,
+                    currencyCode = settings.defaultCurrency,
+                    decimalPlaces = settings.decimalPlaces,
+                    useGrouping = settings.useGroupingSeparator
+                ),
+                valueColor = extended.incomeColor,
+                containerColor = insetColor,
+                modifier = Modifier.weight(1f)
+            )
+            StatTile(
+                label = stringResource(R.string.recurring_monthly_bills),
+                value = CurrencyFormatter.format(
+                    amount = monthlyBills,
+                    currencyCode = settings.defaultCurrency,
+                    decimalPlaces = settings.decimalPlaces,
+                    useGrouping = settings.useGroupingSeparator
+                ),
+                valueColor = extended.expenseColor,
+                containerColor = insetColor,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -353,6 +392,8 @@ fun SubscriptionRowItem(
     onDelete: () -> Unit,
     onPay: () -> Unit
 ) {
+    val isIncome = subscription.direction == RecurringDirection.INCOME
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -367,17 +408,17 @@ fun SubscriptionRowItem(
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
                 )
                 Spacer(Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        subscription.billingCycle.lowercase().replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        fontWeight = FontWeight.Bold
+                RowBadge(
+                    text = cycleLabel(BillingCycle.fromStored(subscription.billingCycle)),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                if (isIncome) {
+                    Spacer(Modifier.width(4.dp))
+                    RowBadge(
+                        text = stringResource(R.string.recurring_badge_income),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
             }
@@ -396,18 +437,25 @@ fun SubscriptionRowItem(
                 )
             }
         }
-        
+
         Column(horizontalAlignment = Alignment.End) {
-            Text(
-                CurrencyFormatter.format(subscription.amount, settings.defaultCurrency),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                color = MaterialTheme.colorScheme.primary
+            AmountText(
+                amount = subscription.amount,
+                currencyCode = settings.defaultCurrency,
+                isExpense = !isIncome,
+                showSign = true,
+                decimalPlaces = settings.decimalPlaces,
+                useGrouping = settings.useGroupingSeparator
             )
             Row {
                 IconButton(onClick = onPay, modifier = Modifier.size(32.dp)) {
                     Icon(
                         Icons.Default.CheckCircle,
-                        contentDescription = stringResource(R.string.pay),
+                        contentDescription = if (isIncome) {
+                            stringResource(R.string.recurring_record_income)
+                        } else {
+                            stringResource(R.string.recurring_record_payment)
+                        },
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -422,5 +470,26 @@ fun SubscriptionRowItem(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RowBadge(
+    text: String,
+    containerColor: Color,
+    contentColor: Color
+) {
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(containerColor)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            color = contentColor,
+            fontWeight = FontWeight.Bold
+        )
     }
 }

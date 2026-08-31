@@ -11,8 +11,9 @@ interface ExpenseRepository {
     fun observeExpensesBetweenDates(start: LocalDate, end: LocalDate): Flow<List<Expense>>
     fun observeRecentExpenses(limit: Int): Flow<List<Expense>>
     fun observeExpenseById(id: Long): Flow<Expense>
-    fun observeTotalIncome(): Flow<Double>
-    fun observeTotalExpense(): Flow<Double>
+    fun observeTotalIncomeIn(currency: String): Flow<Double>
+    fun observeTotalExpenseIn(currency: String): Flow<Double>
+    fun observeForeignCurrencyCount(currency: String): Flow<Int>
 
     /** CRUD **/
     suspend fun getExpenseById(id: Long): Expense?

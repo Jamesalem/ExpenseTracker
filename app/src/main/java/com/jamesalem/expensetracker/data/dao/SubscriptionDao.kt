@@ -35,9 +35,6 @@ interface SubscriptionDao {
     @Query("DELETE FROM subscriptions WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT SUM(amount) FROM subscriptions WHERE isActive = 1")
-    fun observeTotalMonthlySubscriptionsCost(): Flow<Double?>
-
     @Query("SELECT * FROM subscriptions WHERE isActive = 1 AND nextDueDateString = :date")
     suspend fun getSubscriptionsDueOn(date: String): List<Subscription>
 

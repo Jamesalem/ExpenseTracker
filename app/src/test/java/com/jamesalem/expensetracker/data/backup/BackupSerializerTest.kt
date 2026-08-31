@@ -34,13 +34,30 @@ class BackupSerializerTest {
     }
 
     @Test
-    fun testNewerSchemaVersionIsRejectedWithAMessage() {
+    fun testNewerSchemaVersionIsRejectedWithTheFormatItUses() {
         val json = """{"schemaVersion":${BACKUP_SCHEMA_VERSION + 1},"expenses":[]}"""
 
         val decoded = BackupSerializer.decode(json)
 
         assertTrue(decoded is BackupSerializer.DecodeResult.Rejected)
-        assertTrue((decoded as BackupSerializer.DecodeResult.Rejected).message.contains("newer version"))
+        val rejected = decoded as BackupSerializer.DecodeResult.Rejected
+        assertEquals(ImportResult.Reason.NEWER_FORMAT, rejected.reason)
+        // The screen tells the user which format the file uses, so it has to survive.
+        assertEquals(BACKUP_SCHEMA_VERSION + 1, rejected.fileFormat)
+    }
+
+    @Test
+    fun testEachKindOfBadFileIsRejectedForItsOwnReason() {
+        fun reasonFor(raw: String) =
+            (BackupSerializer.decode(raw) as BackupSerializer.DecodeResult.Rejected).reason
+
+        assertEquals(ImportResult.Reason.EMPTY_FILE, reasonFor(""))
+        assertEquals(ImportResult.Reason.EMPTY_FILE, reasonFor("   "))
+        assertEquals(ImportResult.Reason.UNREADABLE, reasonFor("not json at all"))
+        assertEquals(
+            ImportResult.Reason.NOT_A_BACKUP,
+            reasonFor("""{"schemaVersion":0,"expenses":[]}""")
+        )
     }
 
     @Test

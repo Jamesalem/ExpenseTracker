@@ -77,7 +77,7 @@ fun CurrencyPickerDialog(
         val targetCode = selectedNewCurrency!!
         AlertDialog(
             onDismissRequest = { selectedNewCurrency = null },
-            title = { Text("Currency Switch Mode", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.currency_switch_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column {
                     Text(
@@ -139,7 +139,7 @@ fun CurrencyPickerDialog(
                         OutlinedTextField(
                             value = exchangeRateText,
                             onValueChange = { exchangeRateText = it },
-                            label = { Text("Exchange Rate Multiplier (1 $currentCurrency = ? $targetCode)") },
+                            label = { Text(stringResource(R.string.currency_rate_label, currentCurrency, targetCode)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
@@ -160,12 +160,12 @@ fun CurrencyPickerDialog(
                         onDismiss()
                     }
                 ) {
-                    Text("APPLY CURRENCY")
+                    Text(stringResource(R.string.currency_apply))
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = { selectedNewCurrency = null }) {
-                    Text("BACK")
+                    Text(stringResource(R.string.back))
                 }
             }
         )

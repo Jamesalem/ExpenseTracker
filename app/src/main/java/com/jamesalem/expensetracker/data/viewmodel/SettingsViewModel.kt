@@ -3,7 +3,6 @@ package com.jamesalem.expensetracker.data.viewmodel
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.Constraints
@@ -40,13 +39,13 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.concurrent.TimeUnit
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -60,11 +59,6 @@ class SettingsViewModel @Inject constructor(
     private val workManager: WorkManager
 ) : ViewModel() {
 
-    private companion object {
-        // Matches the single <files-path> exposed in res/xml/file_paths.xml.
-        const val SHARED_BACKUP_DIR = "backups"
-    }
-
     sealed class SettingsUiState {
         data object Loading : SettingsUiState()
         data class Success(val settings: AppSettings) : SettingsUiState()
@@ -75,9 +69,6 @@ class SettingsViewModel @Inject constructor(
 
     private val _userMessage = MutableSharedFlow<String>()
     val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
-
-    private val _backupResult = MutableStateFlow<Pair<Boolean, Uri?>?>(null)
-    val backupResult: StateFlow<Pair<Boolean, Uri?>?> = _backupResult.asStateFlow()
 
     private val _restoreResult = MutableStateFlow<Pair<Boolean, String?>?>(null)
     val restoreResult: StateFlow<Pair<Boolean, String?>?> = _restoreResult.asStateFlow()
@@ -104,7 +95,8 @@ class SettingsViewModel @Inject constructor(
         try {
             settingsRepo.updateSettings(newSettings)
         } catch (e: Exception) {
-            _userMessage.emit("Failed to update settings: ${e.message}")
+            Timber.e(e, "Failed to update settings")
+            _userMessage.emit(context.getString(R.string.settings_update_failed))
         }
     }
 
@@ -124,7 +116,7 @@ class SettingsViewModel @Inject constructor(
     fun setCurrency(currency: String) = viewModelScope.launch {
         val current = appSettings.first()
         updateSettings(current.copy(defaultCurrency = currency))
-        _userMessage.emit("Currency updated to $currency")
+        _userMessage.emit(context.getString(R.string.currency_updated_to, currency))
     }
 
     fun convertHistoricalCurrency(newCurrency: String, exchangeRate: Double) = viewModelScope.launch {
@@ -134,7 +126,7 @@ class SettingsViewModel @Inject constructor(
         expenseRepo.convertCurrencyAmounts(newCurrency, exchangeRate)
         budgetRepo.convertBudgetAmounts(exchangeRate)
         subscriptionDao.convertSubscriptionAmounts(exchangeRate)
-        _userMessage.emit("Currency converted to $newCurrency")
+        _userMessage.emit(context.getString(R.string.currency_converted_to, newCurrency))
     }
 
     fun setDecimalPlaces(decimalPlaces: Int) = viewModelScope.launch {
@@ -197,7 +189,8 @@ class SettingsViewModel @Inject constructor(
                 workRequest
             )
         } catch (e: Exception) {
-            _userMessage.emit("Failed to schedule auto-backup: ${e.message}")
+            Timber.e(e, "Failed to schedule the automatic backup")
+            _userMessage.emit(context.getString(R.string.auto_backup_schedule_failed))
         }
     }
 
@@ -209,6 +202,15 @@ class SettingsViewModel @Inject constructor(
             else -> hashPinOrNull(pin) ?: return@launch
         }
         updateSettings(current.copy(useAppLock = useLock, appLockPin = resolvedPin, useBiometrics = useBiometrics))
+    }
+
+    /**
+     * Turns FLAG_SECURE on or off. MainActivity applies it from the same flow, so the
+     * change takes hold without a restart.
+     */
+    fun setSecureScreen(enabled: Boolean) = viewModelScope.launch {
+        val current = appSettings.first()
+        updateSettings(current.copy(secureScreen = enabled))
     }
 
     fun setupNewPin(rawPin: String) = viewModelScope.launch {
@@ -236,7 +238,8 @@ class SettingsViewModel @Inject constructor(
         try {
             SecurityUtil.hashPin(rawPin)
         } catch (e: Exception) {
-            _userMessage.emit("Could not secure the PIN on this device: ${e.message}")
+            Timber.e(e, "Failed to store the PIN in the keystore")
+            _userMessage.emit(context.getString(R.string.pin_secure_failed))
             null
         }
 
@@ -285,13 +288,13 @@ class SettingsViewModel @Inject constructor(
     fun setTimerSound(uri: String?) = viewModelScope.launch {
         val current = appSettings.first()
         updateSettings(current.copy(timerSoundUri = uri))
-        _userMessage.emit("Timer sound updated")
+        _userMessage.emit(context.getString(R.string.timer_sound_updated))
     }
 
     fun setPomodoroDuration(minutes: Int) = viewModelScope.launch {
         val current = appSettings.first()
         updateSettings(current.copy(pomodoroDurationMinutes = minutes))
-        _userMessage.emit("Pomodoro duration updated to $minutes mins")
+        _userMessage.emit(context.getString(R.string.pomodoro_duration_updated, minutes))
     }
 
     fun exportBackupToUri(targetUri: Uri) {
@@ -301,32 +304,10 @@ class SettingsViewModel @Inject constructor(
                     val json = backupManager.export()
                     context.contentResolver.openOutputStream(targetUri)?.use { it.write(json.toByteArray()) }
                 }
-                _userMessage.emit("Backup saved successfully!")
+                _userMessage.emit(context.getString(R.string.backup_saved))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to save backup: ${e.message}")
-            }
-        }
-    }
-
-    fun performBackup() {
-        viewModelScope.launch {
-            try {
-                val uri = withContext(Dispatchers.IO) {
-                    val json = backupManager.export()
-                    // Must live under the one directory file_paths.xml exposes. Sharing the
-                    // whole files dir instead would hand every granted app the auto-backup
-                    // rotation as well, so the file comes to the path rather than the
-                    // other way round.
-                    val dir = File(context.filesDir, SHARED_BACKUP_DIR).apply { mkdirs() }
-                    val file = File(dir, "expense_backup_${System.currentTimeMillis()}.json")
-                    file.writeText(json)
-                    FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
-                }
-                _backupResult.value = true to uri
-                _userMessage.emit("Backup created successfully")
-            } catch (e: Exception) {
-                _backupResult.value = false to null
-                _userMessage.emit("Failed to create backup: ${e.message}")
+                Timber.e(e, "Failed to write a backup")
+                _userMessage.emit(context.getString(R.string.backup_save_failed))
             }
         }
     }
@@ -342,16 +323,18 @@ class SettingsViewModel @Inject constructor(
                 when (result) {
                     is ImportResult.Success -> {
                         _restoreResult.value = true to context.getString(R.string.restore_success)
-                        _userMessage.emit("Data restored successfully")
+                        _userMessage.emit(context.getString(R.string.restore_success))
                     }
                     is ImportResult.Failure -> {
-                        _restoreResult.value = false to result.message
-                        _userMessage.emit(result.message)
+                        val message = describeRestoreFailure(result)
+                        _restoreResult.value = false to message
+                        _userMessage.emit(message)
                     }
                 }
             } catch (e: Exception) {
-                _restoreResult.value = false to (e.localizedMessage ?: "Unknown error")
-                _userMessage.emit("Failed to restore data: ${e.message}")
+                Timber.e(e, "Failed to restore a backup")
+                _restoreResult.value = false to context.getString(R.string.restore_generic_failed)
+                _userMessage.emit(context.getString(R.string.restore_generic_failed))
             }
         }
     }
@@ -361,9 +344,10 @@ class SettingsViewModel @Inject constructor(
             try {
                 val testWorkRequest = androidx.work.OneTimeWorkRequestBuilder<NotificationWorker>().build()
                 workManager.enqueue(testWorkRequest)
-                _userMessage.emit("Test notification triggered!")
+                _userMessage.emit(context.getString(R.string.notif_test_sent))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to trigger notification: ${e.message}")
+                Timber.e(e, "Failed to post the test notification")
+                _userMessage.emit(context.getString(R.string.notif_test_failed))
             }
         }
     }
@@ -375,14 +359,14 @@ class SettingsViewModel @Inject constructor(
                     putExtra("task_title", "Test Alarm Check")
                 }
                 context.sendBroadcast(intent)
-                _userMessage.emit("Test timer alarm triggered!")
+                _userMessage.emit(context.getString(R.string.alarm_test_sent))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to trigger test alarm: ${e.message}")
+                Timber.e(e, "Failed to post the test alarm")
+                _userMessage.emit(context.getString(R.string.alarm_test_failed))
             }
         }
     }
 
-    fun clearBackupResult() { _backupResult.value = null }
     fun clearRestoreResult() { _restoreResult.value = null }
 
     private suspend fun scheduleNotifications(
@@ -425,7 +409,8 @@ class SettingsViewModel @Inject constructor(
                 workRequest
             )
         } catch (e: Exception) {
-            _userMessage.emit("Failed to schedule notifications: ${e.message}")
+            Timber.e(e, "Failed to schedule notifications")
+            _userMessage.emit(context.getString(R.string.notif_schedule_failed))
         }
     }
 
@@ -458,7 +443,27 @@ class SettingsViewModel @Inject constructor(
                 workRequest
             )
         } catch (e: Exception) {
-            _userMessage.emit("Failed to schedule logging reminder: ${e.message}")
+            Timber.e(e, "Failed to schedule the logging reminder")
+            _userMessage.emit(context.getString(R.string.reminder_schedule_failed))
         }
     }
+
+    /**
+     * Puts a restore failure into words.
+     *
+     * The backup layer reports a reason rather than a sentence, because it has no locale;
+     * the wording belongs here, where the app's resources are in reach.
+     */
+    private fun describeRestoreFailure(failure: ImportResult.Failure): String = when (failure.reason) {
+        ImportResult.Reason.EMPTY_FILE -> context.getString(R.string.restore_empty_file)
+        ImportResult.Reason.NOT_A_BACKUP -> context.getString(R.string.restore_not_a_backup)
+        ImportResult.Reason.NEWER_FORMAT -> context.getString(
+            R.string.restore_newer_format,
+            failure.fileFormat,
+            failure.supportedFormat
+        )
+        ImportResult.Reason.UNREADABLE -> context.getString(R.string.restore_unreadable)
+        ImportResult.Reason.WRITE_FAILED -> context.getString(R.string.restore_write_failed)
+    }
+
 }

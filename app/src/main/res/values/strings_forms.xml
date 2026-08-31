@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Labels for the transaction form and the settings dialogs.
+
+  Kept in their own file rather than appended to strings.xml so that work on different
+  areas of the app cannot collide on a single resource file. Android merges every
+  values/strings*.xml, so the split is invisible at runtime.
+-->
+<resources>
+
+    <!-- Transaction form -->
+    <string name="form_amount_placeholder">0.00</string>
+    <string name="form_title_label">Title or merchant</string>
+    <string name="form_title_placeholder">Rent, groceries, salary…</string>
+    <string name="form_payment_account">Payment account</string>
+    <string name="form_tags_label">Tags</string>
+    <string name="form_tags_placeholder">#trip, #work, #groceries</string>
+    <!-- A suggested category and how confident the on-device model is, e.g. "Food (82%)" -->
+    <string name="form_category_suggestion">%1$s (%2$d%%)</string>
+
+    <!-- Currency switch -->
+    <string name="currency_switch_title">Currency switch mode</string>
+    <string name="currency_rate_label">Exchange rate: 1 %1$s = ? %2$s</string>
+    <string name="currency_apply">Apply currency</string>
+
+    <!-- Daily logging reminder -->
+    <string name="reminder_dialog_title">Daily logging reminder</string>
+    <string name="reminder_enable">Enable reminder</string>
+    <string name="reminder_time_label">Reminder time (HH:mm)</string>
+
+    <!-- Focus timer -->
+    <string name="pomodoro_dialog_title">Pomodoro settings</string>
+    <string name="pomodoro_duration_label">Duration in minutes</string>
+
+    <!-- Notification settings -->
+    <string name="notif_test_alert">Test alert</string>
+    <string name="notif_test_sound">Test sound</string>
+
+    <!-- Biometric prompt -->
+    <string name="biometric_cancel">Cancel</string>
+
+    <!-- Percentage of a total, e.g. a category share -->
+    <string name="percent_of_total">%1$s%%</string>
+
+</resources>

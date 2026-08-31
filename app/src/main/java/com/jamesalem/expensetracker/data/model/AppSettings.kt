@@ -54,7 +54,13 @@ data class AppSettings(
     // What the user has set aside, which the app cannot observe: money in a
     // savings account is never a transaction here. Null means not yet told,
     // which the health engine treats as unmeasurable rather than as zero.
-    val declaredSavings: Double? = null
+    val declaredSavings: Double? = null,
+
+    // Keeps balances out of the task-switcher thumbnail and blocks screenshots. On by
+    // default: an app whose whole claim is privacy should not leak the user's finances
+    // to anyone who glances at their recents list. Left switchable because blocking
+    // screenshots also blocks legitimate ones.
+    val secureScreen: Boolean = true
 ) {
     // No validation here on purpose: Room hydrates rows written by older builds through
     // this constructor, and throwing would crash the app at launch with no way back in.

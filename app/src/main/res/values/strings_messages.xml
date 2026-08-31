@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Text the app says back to the user: snackbars, prompts, and the wording for outcomes
+  the layers below report as a typed reason rather than a sentence.
+
+  Kept in its own file for the same reason as the others: Android merges every
+  values/strings*.xml, so splitting them costs nothing and keeps unrelated work from
+  colliding on one file.
+-->
+<resources>
+
+    <!-- Budgets -->
+    <string name="budget_saved">Budget saved</string>
+    <string name="budget_save_failed">That budget could not be saved. Please try again.</string>
+    <string name="budget_deleted">Budget deleted</string>
+    <string name="budget_delete_failed">That budget could not be deleted. Please try again.</string>
+    <string name="budgets_load_failed">Your budgets could not be loaded.</string>
+
+    <!-- Categories -->
+    <string name="category_added">Category added</string>
+    <string name="category_add_failed">That category could not be added. Please try again.</string>
+    <string name="category_updated">Category updated</string>
+    <string name="category_update_failed">That category could not be updated. Please try again.</string>
+    <string name="category_deleted">Category deleted</string>
+    <string name="category_delete_failed">That category could not be deleted. Please try again.</string>
+    <string name="categories_load_failed">Your categories could not be loaded.</string>
+
+    <!-- Settings -->
+    <string name="settings_update_failed">That setting could not be saved. Please try again.</string>
+    <string name="currency_updated_to">Currency set to %1$s</string>
+    <string name="currency_converted_to">Amounts converted to %1$s</string>
+    <string name="pomodoro_duration_updated">Focus sessions are now %1$d minutes</string>
+    <string name="timer_sound_updated">Timer sound updated</string>
+    <string name="pin_secure_failed">Your PIN could not be secured on this device, so the lock was left off.</string>
+    <string name="auto_backup_schedule_failed">Automatic backups could not be scheduled.</string>
+    <string name="notif_schedule_failed">Notifications could not be scheduled.</string>
+    <string name="reminder_schedule_failed">The daily reminder could not be scheduled.</string>
+    <string name="notif_test_sent">Test notification sent</string>
+    <string name="notif_test_failed">The test notification could not be sent.</string>
+    <string name="alarm_test_sent">Test alarm sent</string>
+    <string name="alarm_test_failed">The test alarm could not be sent.</string>
+
+    <!-- Backup and restore -->
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_save_failed">The backup could not be saved.</string>
+    <string name="restore_generic_failed">Nothing was restored, and nothing was changed.</string>
+    <string name="restore_empty_file">That file is empty. Nothing was changed.</string>
+    <string name="restore_not_a_backup">That does not look like an Expense Tracker backup. Nothing was changed.</string>
+    <!-- %1$d is the format the file uses, %2$d the newest this version of the app can read -->
+    <string name="restore_newer_format">That backup was made by a newer version of the app (format %1$d; this version reads up to %2$d). Update the app and try again.</string>
+    <string name="restore_unreadable">That file could not be read. Nothing was changed.</string>
+    <string name="restore_write_failed">The restore stopped partway and everything was put back as it was.</string>
+
+    <!-- Biometrics -->
+    <string name="biometric_prompt_title">Unlock Expense Tracker</string>
+    <string name="biometric_prompt_subtitle">Your records stay on this device. This just confirms it is you.</string>
+    <string name="biometric_confirm_title">Confirm it is you</string>
+    <string name="biometric_enable_subtitle">Confirm your identity to turn on biometric unlock</string>
+    <string name="biometric_failed_retry">That was not recognised. Please try again.</string>
+    <string name="biometric_error_generic">Biometric unlock is unavailable right now.</string>
+
+    <!-- Spending pace -->
+    <string name="pace_safe_label">Comfortable</string>
+    <string name="pace_safe_body">You are spending more slowly than your budget allows.</string>
+    <string name="pace_on_track_label">On track</string>
+    <string name="pace_on_track_body">Your pace this month matches your budget.</string>
+    <string name="pace_caution_label">Running fast</string>
+    <string name="pace_caution_body">At this pace you will pass your budget before the month ends.</string>
+    <string name="pace_over_label">Over budget</string>
+    <string name="pace_over_body">You have spent more than the budget for this month.</string>
+
+    <!-- Unusual spending. %1$s is a category, %2$s how many times the usual amount, %3$s that usual amount -->
+    <string name="anomaly_reason">Unusually large %1$s expense — %2$s× your usual %3$s.</string>
+
+    <!-- Records the app writes into the ledger on the user's behalf -->
+    <string name="debts_repayment_title">%1$s: repayment</string>
+    <string name="debts_unnamed_counterparty">Someone</string>
+    <string name="goals_unnamed">Savings goal</string>
+    <string name="time_log_expense_title">Time log: %1$s</string>
+    <string name="time_log_expense_note">Tracked time: %1$d minutes</string>
+
+    <!-- About -->
+    <string name="about_privacy_title">Privacy policy</string>
+    <string name="about_privacy_subtitle">Fully offline, and no data collected</string>
+    <string name="about_terms_title">Terms of service</string>
+    <string name="about_terms_subtitle">Usage terms and calculation disclaimers</string>
+    <string name="about_version_title">Version</string>
+
+    <!--
+      Spoken labels. These reach TalkBack users only, and describe elements that carry no
+      text of their own, so they have to say the number the bar or chart is showing.
+    -->
+    <string name="a11y_budget_used">Budget used: %1$d percent</string>
+    <!-- %1$s is how many times the target pace, e.g. 1.24 -->
+    <string name="a11y_burn_velocity">Spending at %1$s times the target pace</string>
+    <!-- %1$d is a number of days, %2$s the balance projected at the end of them -->
+    <string name="a11y_forecast_sparkline">Balance projected over the next %1$d days, ending at %2$s</string>
+    <string name="a11y_loading_chart">Loading chart</string>
+
+    <!-- Daily reminder -->
+    <string name="reminder_time_title">Reminder time</string>
+    <string name="reminder_time_subtitle">Reminds you at %1$s if nothing is logged</string>
+
+</resources>

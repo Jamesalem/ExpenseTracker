@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.jamesalem.expensetracker.ui.theme.CardShape
 import com.jamesalem.expensetracker.ui.theme.Dimens
 import com.jamesalem.expensetracker.ui.theme.ExpenseTrackerTheme
+import androidx.compose.ui.res.stringResource
+import com.jamesalem.expensetracker.R
 
 // Sweep length in pixels. Fixed rather than measured because the placeholders are all
 // roughly screen-width and a per-element measurement would cost a layout pass per frame.
@@ -196,11 +198,12 @@ fun SkeletonChart(
     // Descending widths mirror a ranked bar chart, so the placeholder reads as "a chart"
     // rather than "a list", and the eye lands in the right place when data arrives.
     val widths = skeletonBarWidths(rows)
+    val loadingLabel = stringResource(R.string.a11y_loading_chart)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Loading chart" },
+            .semantics { contentDescription = loadingLabel },
         verticalArrangement = Arrangement.spacedBy(Dimens.smallPlus)
     ) {
         widths.forEach { fraction ->

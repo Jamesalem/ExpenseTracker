@@ -60,11 +60,17 @@ interface ExpenseDao {
     suspend fun getTotalSpentBetween(startDate: LocalDate, endDate: LocalDate): Double?
 
     // Aggregate Observation
-    @Query("SELECT SUM(amount) FROM expenses WHERE type = 'INCOME'")
-    fun observeTotalIncome(): Flow<Double?>
+    // Filtered by currency: summing amounts recorded in different currencies produces a
+    // number that is not money. Anything outside the base currency is surfaced separately
+    // rather than folded in, since an offline app has no exchange rate to convert with.
+    @Query("SELECT SUM(amount) FROM expenses WHERE type = 'INCOME' AND currencyCode = :currency")
+    fun observeTotalIncomeIn(currency: String): Flow<Double?>
 
-    @Query("SELECT SUM(amount) FROM expenses WHERE type = 'EXPENSE'")
-    fun observeTotalExpense(): Flow<Double?>
+    @Query("SELECT SUM(amount) FROM expenses WHERE type = 'EXPENSE' AND currencyCode = :currency")
+    fun observeTotalExpenseIn(currency: String): Flow<Double?>
+
+    @Query("SELECT COUNT(*) FROM expenses WHERE currencyCode != :currency")
+    fun observeForeignCurrencyCount(currency: String): Flow<Int>
 
     @Query("DELETE FROM expenses")
     suspend fun deleteAll()

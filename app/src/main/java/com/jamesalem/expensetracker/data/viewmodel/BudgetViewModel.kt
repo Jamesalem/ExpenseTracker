@@ -1,11 +1,14 @@
 // data/viewmodel/BudgetViewModel.kt
 package com.jamesalem.expensetracker.data.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.model.Budget
 import com.jamesalem.expensetracker.data.repository.BudgetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -13,11 +16,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
 class BudgetViewModel @Inject constructor(
-    private val repository: BudgetRepository
+    private val repository: BudgetRepository,
+    // The application context, so the messages this emits can be translated. It outlives
+    // the view model, so holding it here leaks nothing.
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     sealed class BudgetUiState {
@@ -40,8 +47,11 @@ class BudgetViewModel @Inject constructor(
         viewModelScope.launch {
             repository.observeAllBudgets()
                 .catch { e ->
+                    // The exception text is for the log, not the user: it is untranslated,
+                    // usually names internals, and tells them nothing they can act on.
+                    Timber.e(e, "Failed to observe budgets")
                     _uiState.value = BudgetUiState.Error(
-                        "Error loading budgets: ${e.message ?: "Unknown error"}"
+                        context.getString(R.string.budgets_load_failed)
                     )
                 }
                 .collect { budgets ->
@@ -51,23 +61,16 @@ class BudgetViewModel @Inject constructor(
     }
 
     /**
-     * Return the budget for the given period key, or null if none.
-     */
-    fun getBudgetForPeriod(periodKey: String): Budget? =
-        (uiState.value as? BudgetUiState.Success)
-            ?.budgets
-            ?.firstOrNull { it.periodKey == periodKey }
-
-    /**
      * Create or update a budget for the given period.
      */
     fun saveBudget(periodKey: String, amount: Double) {
         viewModelScope.launch {
             try {
                 repository.upsertBudget(Budget(periodKey = periodKey, amount = amount))
-                _userMessage.emit("Budget saved successfully")
+                _userMessage.emit(context.getString(R.string.budget_saved))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to save budget: ${e.message ?: "Unknown error"}")
+                Timber.e(e, "Failed to save budget for %s", periodKey)
+                _userMessage.emit(context.getString(R.string.budget_save_failed))
             }
         }
     }
@@ -79,10 +82,11 @@ class BudgetViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.deleteBudget(id)
-                _userMessage.emit("Budget deleted successfully")
+                _userMessage.emit(context.getString(R.string.budget_deleted))
                 loadBudgets()
             } catch (e: Exception) {
-                _userMessage.emit("Failed to delete budget: ${e.message ?: "Unknown error"}")
+                Timber.e(e, "Failed to delete budget %d", id)
+                _userMessage.emit(context.getString(R.string.budget_delete_failed))
             }
         }
     }

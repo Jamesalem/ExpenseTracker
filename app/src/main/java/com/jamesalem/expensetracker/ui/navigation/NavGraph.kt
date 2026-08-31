@@ -36,10 +36,12 @@ import com.jamesalem.expensetracker.data.viewmodel.SettingsViewModel
 import com.jamesalem.expensetracker.ui.category.AddCategoryScreen
 import com.jamesalem.expensetracker.ui.category.CategoryListScreen
 import com.jamesalem.expensetracker.ui.dashboard.DashboardScreen
+import com.jamesalem.expensetracker.ui.debts.DebtsScreen
 import com.jamesalem.expensetracker.ui.expense.ExpenseDetailScreen
 import com.jamesalem.expensetracker.ui.expense.ExpenseEditScreen
 import com.jamesalem.expensetracker.ui.expense.ExpenseFormScreen
 import com.jamesalem.expensetracker.ui.expense.ExpenseListScreen
+import com.jamesalem.expensetracker.ui.goals.SavingsGoalsScreen
 import com.jamesalem.expensetracker.ui.health.FinancialHealthScreen
 import com.jamesalem.expensetracker.ui.home.HomeScreen
 import com.jamesalem.expensetracker.ui.more.AboutScreen
@@ -245,6 +247,8 @@ private fun NavGraphBuilder.moreGraph(navController: NavHostController) {
         composable(Route.More.route) {
             MoreScreen(
                 onOpenSubscriptions = { navController.navigate(Route.Subscriptions.route) },
+                onOpenSavingsGoals = { navController.navigate(Route.SavingsGoals.route) },
+                onOpenDebts = { navController.navigate(Route.Debts.route) },
                 onOpenTimeTracker = { navController.navigate(Route.TimeTracker.route) },
                 onOpenCategories = { navController.navigate(Route.Categories.route) },
                 onOpenSettings = { navController.navigate(Route.Settings.route) },
@@ -254,6 +258,14 @@ private fun NavGraphBuilder.moreGraph(navController: NavHostController) {
 
         pushedComposable(Route.Subscriptions.route) {
             SubscriptionScreen(onBack = { navController.popBackStack() })
+        }
+
+        pushedComposable(Route.SavingsGoals.route) {
+            SavingsGoalsScreen(onBack = { navController.popBackStack() })
+        }
+
+        pushedComposable(Route.Debts.route) {
+            DebtsScreen(onBack = { navController.popBackStack() })
         }
 
         pushedComposable(Route.TimeTracker.route) {
