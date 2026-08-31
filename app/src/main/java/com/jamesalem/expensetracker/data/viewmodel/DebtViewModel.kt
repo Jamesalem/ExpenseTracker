@@ -1,0 +1,119 @@
+package com.jamesalem.expensetracker.data.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.jamesalem.expensetracker.data.dao.DebtDao
+import com.jamesalem.expensetracker.data.dao.ExpenseDao
+import com.jamesalem.expensetracker.data.math.LedgerMath
+import com.jamesalem.expensetracker.data.model.Debt
+import com.jamesalem.expensetracker.data.model.DebtDirection
+import com.jamesalem.expensetracker.data.model.Expense
+import com.jamesalem.expensetracker.data.repository.SettingsRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import javax.inject.Inject
+
+@HiltViewModel
+class DebtViewModel @Inject constructor(
+    private val debtDao: DebtDao,
+    private val expenseDao: ExpenseDao,
+    settingsRepo: SettingsRepository
+) : ViewModel() {
+
+    val currencyCode: StateFlow<String> = settingsRepo.appSettings
+        .map { it.defaultCurrency }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "USD")
+
+    val debts: StateFlow<List<Debt>> = debtDao.observeOutstanding()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val summary: StateFlow<LedgerMath.DebtSummary> = debtDao.observeOutstanding()
+        .map { LedgerMath.debtSummary(it) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            LedgerMath.DebtSummary(0.0, 0.0, 0, 0)
+        )
+
+    private val _userMessage = MutableSharedFlow<String>()
+    val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
+
+    fun addDebt(
+        counterparty: String,
+        direction: DebtDirection,
+        principal: Double,
+        dueDate: LocalDate?,
+        note: String? = null
+    ) {
+        viewModelScope.launch {
+            debtDao.insert(
+                Debt(
+                    counterparty = counterparty.ifBlank { "Someone" },
+                    direction = direction,
+                    principal = principal.coerceAtLeast(0.0),
+                    dueDateString = dueDate?.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    note = note?.takeIf { it.isNotBlank() },
+                    createdDateString = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+                )
+            )
+        }
+    }
+
+    /**
+     * Records a repayment, marking the debt settled once nothing is outstanding.
+     *
+     * Optionally writes a matching transaction, because repaying a loan moves real money
+     * and the ledger would otherwise disagree with the bank. It is opt-in: the user may
+     * already have logged the transfer themselves, and recording it twice is worse than
+     * not recording it at all.
+     */
+    fun settle(debtId: Long, amount: Double, currencyCode: String, recordTransaction: Boolean) {
+        if (amount <= 0.0) return
+        viewModelScope.launch {
+            val debt = debtDao.getById(debtId) ?: return@launch
+            val settled = (debt.settledAmount + amount).coerceAtMost(debt.principal)
+            debtDao.update(
+                debt.copy(
+                    settledAmount = settled,
+                    isSettled = settled >= debt.principal
+                )
+            )
+
+            if (recordTransaction) {
+                expenseDao.insert(
+                    Expense(
+                        title = "${debt.counterparty}: repayment",
+                        amount = amount,
+                        date = LocalDate.now(),
+                        category = "Other Expense",
+                        note = debt.note,
+                        // Being repaid is money in; repaying someone is money out.
+                        type = if (debt.direction == DebtDirection.OWED_TO_ME) {
+                            Expense.ExpenseType.INCOME
+                        } else {
+                            Expense.ExpenseType.EXPENSE
+                        },
+                        currencyCode = currencyCode
+                    )
+                )
+            }
+        }
+    }
+
+    fun updateDebt(debt: Debt) {
+        viewModelScope.launch { debtDao.update(debt) }
+    }
+
+    fun deleteDebt(debtId: Long) {
+        viewModelScope.launch { debtDao.deleteById(debtId) }
+    }
+}

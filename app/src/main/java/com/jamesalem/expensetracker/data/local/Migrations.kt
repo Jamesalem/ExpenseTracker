@@ -211,3 +211,50 @@ val Migration16to17 = object : Migration(16, 17) {
         db.execSQL("ALTER TABLE `app_settings` ADD COLUMN `declaredSavings` REAL")
     }
 }
+
+// Migration 17 to 18 introduces savings goals and informal debts, lets a recurring entry
+// carry income as well as expense, and adds the screen-privacy toggle. Grouped into one
+// step because they ship together; splitting them would add migrations users still have
+// to run in sequence for no benefit.
+val Migration17to18 = object : Migration(17, 18) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `savings_goals` (
+              `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+              `name` TEXT NOT NULL,
+              `targetAmount` REAL NOT NULL,
+              `savedAmount` REAL NOT NULL DEFAULT 0,
+              `targetDateString` TEXT,
+              `note` TEXT,
+              `isArchived` INTEGER NOT NULL DEFAULT 0,
+              `createdDateString` TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_savings_goals_isArchived` ON `savings_goals` (`isArchived`)")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `debts` (
+              `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+              `counterparty` TEXT NOT NULL,
+              `direction` TEXT NOT NULL,
+              `principal` REAL NOT NULL,
+              `settledAmount` REAL NOT NULL DEFAULT 0,
+              `dueDateString` TEXT,
+              `note` TEXT,
+              `isSettled` INTEGER NOT NULL DEFAULT 0,
+              `createdDateString` TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_debts_isSettled` ON `debts` (`isSettled`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_debts_dueDateString` ON `debts` (`dueDateString`)")
+
+        // Existing rows are all bills, which is what the app could record until now.
+        db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `direction` TEXT NOT NULL DEFAULT 'EXPENSE'")
+
+        db.execSQL("ALTER TABLE `app_settings` ADD COLUMN `secureScreen` INTEGER NOT NULL DEFAULT 1")
+    }
+}

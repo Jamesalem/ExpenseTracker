@@ -7,6 +7,8 @@ import com.jamesalem.expensetracker.data.dao.BudgetDao
 import com.jamesalem.expensetracker.data.dao.CategoryDao
 import com.jamesalem.expensetracker.data.dao.ExpenseDao
 import com.jamesalem.expensetracker.data.dao.SettingsDao
+import com.jamesalem.expensetracker.data.dao.DebtDao
+import com.jamesalem.expensetracker.data.dao.SavingsGoalDao
 import com.jamesalem.expensetracker.data.dao.SubscriptionDao
 import com.jamesalem.expensetracker.data.dao.TimeEntryDao
 import com.jamesalem.expensetracker.data.local.AppDatabase
@@ -27,6 +29,8 @@ class BackupManager @Inject constructor(
     private val budgetDao: BudgetDao,
     private val subscriptionDao: SubscriptionDao,
     private val timeEntryDao: TimeEntryDao,
+    private val savingsGoalDao: SavingsGoalDao,
+    private val debtDao: DebtDao,
     private val settingsDao: SettingsDao
 ) {
 
@@ -40,6 +44,8 @@ class BackupManager @Inject constructor(
             budgets = budgetDao.getAllOnce(),
             subscriptions = subscriptionDao.getAllOnce(),
             timeEntries = timeEntryDao.getAllOnce(),
+            savingsGoals = savingsGoalDao.getAllOnce(),
+            debts = debtDao.getAllOnce(),
             settings = (settingsDao.getSettings() ?: AppSettings.getDefault()).toBackupSettings()
         )
         return BackupSerializer.encode(envelope)
@@ -63,12 +69,16 @@ class BackupManager @Inject constructor(
                 budgetDao.deleteAll()
                 subscriptionDao.deleteAll()
                 timeEntryDao.deleteAll()
+                savingsGoalDao.deleteAll()
+                debtDao.deleteAll()
 
                 expenseDao.insertAll(envelope.expenses)
                 categoryDao.insertAll(envelope.categories)
                 budgetDao.insertAll(envelope.budgets)
                 subscriptionDao.insertAll(envelope.subscriptions)
                 timeEntryDao.insertAll(envelope.timeEntries)
+                savingsGoalDao.insertAll(envelope.savingsGoals)
+                debtDao.insertAll(envelope.debts)
 
                 // The device keeps its own app-lock state; a backup never carries it.
                 val current = settingsDao.getSettings() ?: AppSettings.getDefault()
@@ -80,7 +90,9 @@ class BackupManager @Inject constructor(
                 categories = envelope.categories.size,
                 budgets = envelope.budgets.size,
                 subscriptions = envelope.subscriptions.size,
-                timeEntries = envelope.timeEntries.size
+                timeEntries = envelope.timeEntries.size,
+                savingsGoals = envelope.savingsGoals.size,
+                debts = envelope.debts.size
             )
         } catch (e: Exception) {
             Timber.e(e, "Backup import failed")

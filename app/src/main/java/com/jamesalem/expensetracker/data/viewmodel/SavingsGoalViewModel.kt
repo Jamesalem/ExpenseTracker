@@ -1,0 +1,89 @@
+package com.jamesalem.expensetracker.data.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.jamesalem.expensetracker.data.dao.SavingsGoalDao
+import com.jamesalem.expensetracker.data.math.LedgerMath
+import com.jamesalem.expensetracker.data.model.SavingsGoal
+import com.jamesalem.expensetracker.data.repository.SettingsRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import javax.inject.Inject
+
+@HiltViewModel
+class SavingsGoalViewModel @Inject constructor(
+    private val goalDao: SavingsGoalDao,
+    settingsRepo: SettingsRepository
+) : ViewModel() {
+
+    val currencyCode: StateFlow<String> = settingsRepo.appSettings
+        .map { it.defaultCurrency }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "USD")
+
+    /** Live goals with their progress already worked out, newest deadline first. */
+    val goals: StateFlow<List<LedgerMath.GoalProgress>> = goalDao.observeActive()
+        .map { list -> list.map { LedgerMath.goalProgress(it) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _userMessage = MutableSharedFlow<String>()
+    val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
+
+    fun addGoal(
+        name: String,
+        targetAmount: Double,
+        targetDate: LocalDate?,
+        note: String? = null
+    ) {
+        viewModelScope.launch {
+            goalDao.insert(
+                SavingsGoal(
+                    name = name.ifBlank { "Savings goal" },
+                    targetAmount = targetAmount.coerceAtLeast(0.0),
+                    targetDateString = targetDate?.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    note = note?.takeIf { it.isNotBlank() },
+                    createdDateString = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+                )
+            )
+        }
+    }
+
+    /**
+     * Adds to what has been put aside. Contributions accumulate rather than replacing the
+     * total, because the user is reporting a deposit, not restating the balance.
+     */
+    fun contribute(goalId: Long, amount: Double) {
+        if (amount <= 0.0) return
+        viewModelScope.launch {
+            val goal = goalDao.getById(goalId) ?: return@launch
+            goalDao.update(goal.copy(savedAmount = goal.savedAmount + amount))
+        }
+    }
+
+    fun updateGoal(goal: SavingsGoal) {
+        viewModelScope.launch { goalDao.update(goal) }
+    }
+
+    /**
+     * Archives rather than deletes, so a goal that was met stays part of the record the
+     * user can look back on.
+     */
+    fun archiveGoal(goalId: Long) {
+        viewModelScope.launch {
+            val goal = goalDao.getById(goalId) ?: return@launch
+            goalDao.update(goal.copy(isArchived = true))
+        }
+    }
+
+    fun deleteGoal(goalId: Long) {
+        viewModelScope.launch { goalDao.deleteById(goalId) }
+    }
+}
