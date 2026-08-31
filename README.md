@@ -1,16 +1,16 @@
-# ExpenseTracker — Privacy-First Financial Intelligence & Time Management
+# Expense Tracker — Privacy-First Financial Intelligence & Time Management
 
 **Built for the Community, Powered by Privacy.**
 
-ExpenseTracker is a modern, high-performance Android application designed to help individuals master their finances and time without compromising their data. This application is provided **free of charge** as a 100% offline, privacy-first tool to optimize personal productivity and financial health.
+Expense Tracker is a modern, high-performance Android application designed to help individuals master their finances and time without compromising their data. This application is provided **free of charge** as a 100% offline, privacy-first tool to optimize personal productivity and financial health.
 
 ---
 
 ## 🌟 Core Pillars
 - **100% Offline & Private:** Zero internet permissions in AndroidManifest. Your financial data, accounts, and focus logs never leave your physical device.
 - **On-Device Financial Intelligence:** 6 statistical and predictive engines running completely on-device (Holt-Winters cash flow forecasting, Safe-to-Spend velocity, Bayesian category predictions, and Financial Health scoring).
-- **Security Hardened:** SHA-256 + 16-byte random salt PIN hashing and biometric vault encryption.
-- **Automated Local Backups:** Periodic background WorkManager backups to isolated local storage with manual JSON/CSV export.
+- **Security Hardened:** PBKDF2 PIN hashing with a per-user salt, optional biometric unlock, and screen privacy that keeps balances out of the app switcher.
+- **Complete Local Backups:** A versioned export covering every table — transactions, categories, budgets, recurring entries, time logs, savings goals and debts — restored in a single transaction.
 
 ---
 
@@ -38,7 +38,7 @@ ExpenseTracker is a modern, high-performance Android application designed to hel
 
 ## 🛠 Tech Stack
 - **UI:** 100% Jetpack Compose (Material 3) with dynamic color palettes and fluid animations.
-- **Persistence:** Room Database v15 with indexed queries and automated migrations.
+- **Persistence:** Room with indexed queries and a tested migration chain.
 - **Architecture:** MVVM + Clean Architecture + Kotlin Coroutines & Flows.
 - **Dependency Injection:** Hilt (Dagger).
 - **Background Tasks:** AndroidX WorkManager for automated rolling backups.
@@ -47,15 +47,15 @@ ExpenseTracker is a modern, high-performance Android application designed to hel
 ---
 
 ## 📱 Requirements
-- **Android Version:** Android 8.0 (API 26) or higher.
+- **Android Version:** Android 7.1 (API 25) or higher, chosen for reach on older and lower-end hardware.
 - **Target SDK:** 35 (Android 15).
 - **Permissions:** 0 Network Permissions (`android.permission.INTERNET` removed).
 
 ---
 
 ## 📜 Legal & Compliance
-- [Privacy Policy](file:///c:/Projects/ExpenseTracker/PRIVACY_POLICY.md)
-- [Terms of Service](file:///c:/Projects/ExpenseTracker/TERMS_OF_SERVICE.md)
+- [Privacy Policy](PRIVACY_POLICY.md)
+- [Terms of Service](TERMS_OF_SERVICE.md)
 - **License:** Distributed under the **MIT License**. Created by Jamesalem Digital and Tech Foundation [JDTF] for the global community.
 
 ---
