@@ -37,8 +37,10 @@ android {
         applicationId = "com.jamesalem.expensetracker"
         minSdk = 25
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // versionCode must increase for every upload Play accepts, and can never be
+        // reused or lowered. versionName is what users see.
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         javaCompileOptions {
@@ -165,7 +167,6 @@ dependencies {
     implementation(libs.jetbrains.kotlinx.coroutines.core)
     implementation(libs.jetbrains.kotlinx.coroutines.android)
 
-    implementation(libs.coil.compose)
     implementation(libs.androidx.biometric)
 
     implementation(libs.androidx.work.runtime.ktx)
@@ -174,6 +175,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.jetbrains.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
