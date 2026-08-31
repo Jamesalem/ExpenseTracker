@@ -124,7 +124,8 @@ fun HomeScreen(
         topBar = {
             HomeAppBar(
                 needsAttention = !settings.enableNotifications,
-                onNotificationsClick = { showNotificationSheet = true }
+                onNotificationsClick = { showNotificationSheet = true },
+                onOpenSettings = onOpenSettings
             )
         },
         floatingActionButton = {
@@ -207,7 +208,11 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeAppBar(needsAttention: Boolean, onNotificationsClick: () -> Unit) {
+fun HomeAppBar(
+    needsAttention: Boolean,
+    onNotificationsClick: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
     AppTabTopBar(
         title = stringResource(R.string.nav_home),
         actions = {
@@ -224,6 +229,13 @@ fun HomeAppBar(needsAttention: Boolean, onNotificationsClick: () -> Unit) {
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.settings),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     )
