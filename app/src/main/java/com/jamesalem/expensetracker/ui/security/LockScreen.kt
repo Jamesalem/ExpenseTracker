@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +56,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.util.BiometricPromptManager
-import com.jamesalem.expensetracker.data.util.SecurityUtil
+import kotlinx.coroutines.launch
 import com.jamesalem.expensetracker.data.viewmodel.SettingsViewModel
 
 @Composable
@@ -67,6 +68,7 @@ fun LockScreen(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val activity = context as? FragmentActivity
+    val scope = rememberCoroutineScope()
     
     var visible by remember { mutableStateOf(false) }
     var pinInput by remember { mutableStateOf("") }
@@ -107,14 +109,19 @@ fun LockScreen(
             pinInput = newPin
 
             if (newPin.length == 4) {
-                val targetPin = settingsState?.appLockPin
-                if (SecurityUtil.verifyPin(newPin, targetPin)) {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onUnlocked()
-                } else {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    errorMessage = context.getString(R.string.incorrect_pin)
-                    pinInput = ""
+                // Verifying through the view model rather than SecurityUtil directly so
+                // a PIN still stored in the old single-round SHA-256 format is re-hashed
+                // with PBKDF2 on the next successful unlock. Verification is identical
+                // either way; this is the only moment the plaintext exists to re-hash.
+                scope.launch {
+                    if (settingsViewModel.verifyAndUpgradePin(newPin)) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onUnlocked()
+                    } else {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        errorMessage = context.getString(R.string.incorrect_pin)
+                        pinInput = ""
+                    }
                 }
             }
         }
