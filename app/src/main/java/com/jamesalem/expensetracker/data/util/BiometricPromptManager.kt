@@ -8,6 +8,7 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.jamesalem.expensetracker.R
 
 class BiometricPromptManager(
     private val activity: FragmentActivity
@@ -55,7 +56,7 @@ class BiometricPromptManager(
 
             // Do not call setNegativeButtonText if DEVICE_CREDENTIAL is set to avoid IllegalArgumentException
             if ((allowedAuthenticators and DEVICE_CREDENTIAL) == 0) {
-                promptInfoBuilder.setNegativeButtonText("Cancel")
+                promptInfoBuilder.setNegativeButtonText(activity.getString(R.string.biometric_cancel))
             }
 
             prompt.authenticate(promptInfoBuilder.build())

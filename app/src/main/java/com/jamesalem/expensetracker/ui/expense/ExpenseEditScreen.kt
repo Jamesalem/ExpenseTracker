@@ -194,7 +194,7 @@ fun ExpenseEditScreen(
                 OutlinedTextField(
                     value = form.title,
                     onValueChange = { vm.updateFormTitle(it) },
-                    label = { Text("Title / Merchant", style = Typography.labelLarge) },
+                    label = { Text(stringResource(R.string.form_title_label), style = Typography.labelLarge) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Save,
@@ -229,7 +229,7 @@ fun ExpenseEditScreen(
                 // Account / Wallet Chips
                 val accounts = listOf("Cash", "Bank Account", "Credit Card", "Savings", "Investment")
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Payment Account", style = Typography.labelMedium)
+                    Text(stringResource(R.string.form_payment_account), style = Typography.labelMedium)
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(accounts.size) { idx ->
                             val acc = accounts[idx]
@@ -246,7 +246,7 @@ fun ExpenseEditScreen(
                 OutlinedTextField(
                     value = form.tags,
                     onValueChange = { vm.updateFormTags(it) },
-                    label = { Text("Tags (e.g. #trip, #freelance)", style = Typography.labelLarge) },
+                    label = { Text(stringResource(R.string.form_tags_label), style = Typography.labelLarge) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = Shapes.large,

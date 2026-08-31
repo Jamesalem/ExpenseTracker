@@ -19,10 +19,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.model.AppSettings
 import com.jamesalem.expensetracker.ui.setting.components.SettingItem
 import com.jamesalem.expensetracker.ui.setting.components.SettingsCard
@@ -138,14 +140,14 @@ fun NotificationSetting(
                 onClick = onTestNotificationClick,
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Test Alert", style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.notif_test_alert), style = MaterialTheme.typography.labelSmall)
             }
             
             OutlinedButton(
                 onClick = onTestAlarmClick,
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Test Sound", style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.notif_test_sound), style = MaterialTheme.typography.labelSmall)
             }
         }
     }

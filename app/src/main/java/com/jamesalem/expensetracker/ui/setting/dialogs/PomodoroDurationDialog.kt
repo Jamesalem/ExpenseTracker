@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.jamesalem.expensetracker.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -32,7 +34,7 @@ fun PomodoroDurationDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pomodoro Settings") },
+        title = { Text(stringResource(R.string.pomodoro_dialog_title)) },
         text = {
             Column {
                 Text(
@@ -46,7 +48,7 @@ fun PomodoroDurationDialog(
                         duration = it
                         error = null 
                     },
-                    label = { Text("Duration (minutes)") },
+                    label = { Text(stringResource(R.string.pomodoro_duration_label)) },
                     isError = error != null,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number,
@@ -67,12 +69,12 @@ fun PomodoroDurationDialog(
                     onDismiss()
                 }
             }) {
-                Text("Save")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

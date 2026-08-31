@@ -18,7 +18,8 @@ fun SecuritySetting(
     appSettings: AppSettings,
     onAppLockToggle: (Boolean) -> Unit,
     onBiometricsToggle: (Boolean) -> Unit,
-    onSecuritySettingsClick: () -> Unit
+    onSecuritySettingsClick: () -> Unit,
+    onSecureScreenToggle: (Boolean) -> Unit
 ) {
     SettingsCard {
         SettingItem(
@@ -60,5 +61,22 @@ fun SecuritySetting(
                 onClick  = onSecuritySettingsClick
             )
         }
+
+        // Independent of the app lock: the recents thumbnail leaks balances to anyone who
+        // picks the phone up, whether or not opening the app needs a PIN.
+        SettingItem(
+            title    = stringResource(R.string.secure_screen_title),
+            subtitle = stringResource(R.string.secure_screen_subtitle),
+            action   = {
+                Switch(
+                    checked         = appSettings.secureScreen,
+                    onCheckedChange = onSecureScreenToggle,
+                    colors          = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.primary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primaryContainer
+                    )
+                )
+            }
+        )
     }
 }

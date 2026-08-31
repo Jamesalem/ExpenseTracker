@@ -238,7 +238,7 @@ fun ExpenseFormScreen(
                     }
                 },
                 label = { Text(stringResource(R.string.amount)) },
-                placeholder = { Text("0.00") },
+                placeholder = { Text(stringResource(R.string.form_amount_placeholder)) },
                 isError = amountError != null,
                 supportingText = { amountError?.let { Text(it) } },
                 leadingIcon = {
@@ -272,8 +272,8 @@ fun ExpenseFormScreen(
             OutlinedTextField(
                 value = formState.title,
                 onValueChange = { expenseVm.updateFormTitle(it) },
-                label = { Text("Title / Merchant") },
-                placeholder = { Text("e.g. Starbucks, Uber, Rent, Salary") },
+                label = { Text(stringResource(R.string.form_title_label)) },
+                placeholder = { Text(stringResource(R.string.form_title_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Edit, null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -305,7 +305,7 @@ fun ExpenseFormScreen(
                                     expenseVm.updateFormCategory(cat)
                                     categoryError = null
                                 },
-                                label = { Text("$cat (${(confidence * 100).toInt()}%)") },
+                                label = { Text(stringResource(R.string.form_category_suggestion, cat, (confidence * 100).toInt())) },
                                 colors = AssistChipDefaults.assistChipColors(
                                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                                 )
@@ -357,7 +357,7 @@ fun ExpenseFormScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.AccountBalanceWallet, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(6.dp))
-                    Text("Payment Account", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.form_payment_account), style = MaterialTheme.typography.labelMedium)
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(accountOptions) { acc ->
@@ -398,7 +398,10 @@ fun ExpenseFormScreen(
             OutlinedTextField(
                 value = formState.tags,
                 onValueChange = { expenseVm.updateFormTags(it) },
-                label = { Text("Tags (e.g. #trip, #work, #groceries)") },
+                label = { Text(stringResource(R.string.form_tags_label)) },
+                // The field accepts several comma-separated tags, which is not obvious
+                // from the label alone.
+                placeholder = { Text(stringResource(R.string.form_tags_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Tag, null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
