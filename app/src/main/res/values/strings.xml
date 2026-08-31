@@ -27,7 +27,6 @@
     <string name="delete_category">Delete Category</string>
     <string name="new_category">New Category</string>
     <string name="category_name">Category Name</string>
-    <string name="category_count">Category Count</string>
     <string name="set_budget">Set Budget</string>
     <string name="edit_budget">Edit Budget</string>
     <string name="budget_amount">Budget Amount</string>
@@ -35,7 +34,8 @@
     <string name="monthly_budget">Monthly Budget</string>
     <string name="no_budget_set">No budget set</string>
     <string name="set_budget_hint">Set your monthly budget to track your spending</string>
-    <string name="budget_usage" formatted="false">%s of %s (%d%%)</string>
+    <!-- %1$s is what has been spent, %2$s the budget, %3$d the percentage used -->
+    <string name="budget_usage">%1$s of %2$s (%3$d%%)</string>
     <string name="budget_remaining">Remaining: %s</string>
 
     <string name="new_expense_title">New Transaction</string>
@@ -67,8 +67,8 @@
     <string name="expense_updated_successfully">Expense updated successfully!</string>
     <string name="expense_added_successfully">Expense added successfully!</string>
     <string name="expense_deleted_successfully">Expense deleted successfully!</string>
-    <string name="failed_to_save_expense">Failed to save expense: %s</string>
-    <string name="failed_to_delete_expense">Failed to delete expense: %s</string>
+    <string name="failed_to_save_expense">That transaction could not be saved. Please try again.</string>
+    <string name="failed_to_delete_expense">That transaction could not be deleted. Please try again.</string>
     <string name="income_added_successfully">Income added successfully!</string>
     <string name="income_updated_successfully">Income updated successfully!</string>
     <string name="income_deleted_successfully">Income deleted successfully!</string>

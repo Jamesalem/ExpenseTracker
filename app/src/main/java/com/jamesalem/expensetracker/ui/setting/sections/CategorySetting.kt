@@ -4,6 +4,7 @@ package com.jamesalem.expensetracker.ui.setting.sections
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.model.AppSettings
@@ -18,8 +19,9 @@ fun CategorySetting(
     SettingsCard {
         SettingItem(
             title    = stringResource(R.string.manage_categories),
-            subtitle = stringResource(
-                R.string.category_count,
+            subtitle = pluralStringResource(
+                R.plurals.category_count,
+                appSettings.customCategories.size,
                 appSettings.customCategories.size
             ),
             icon     = Icons.Filled.Category,

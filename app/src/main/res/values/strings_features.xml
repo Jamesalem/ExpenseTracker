@@ -30,6 +30,11 @@
     <string name="wallet_balances_subtitle">Per account, for the selected month</string>
     <string name="wallet_balances_empty_title">No account activity this month</string>
     <string name="wallet_balances_empty_body">Every transaction carries the account it came from. Log one and its balance appears here.</string>
+    <plurals name="category_count">
+        <item quantity="one">%1$d category of your own</item>
+        <item quantity="other">%1$d categories of your own</item>
+    </plurals>
+
     <plurals name="wallet_transaction_count">
         <item quantity="one">%1$d transaction</item>
         <item quantity="other">%1$d transactions</item>

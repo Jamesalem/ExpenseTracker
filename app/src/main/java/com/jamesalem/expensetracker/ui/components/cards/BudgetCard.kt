@@ -82,7 +82,8 @@ fun BudgetCard(
                 text = stringResource(
                     R.string.budget_usage,
                     CurrencyFormatter.format(totalSpent, currencyCode),
-                    CurrencyFormatter.format(budget, currencyCode)
+                    CurrencyFormatter.format(budget, currencyCode),
+                    (rawProgress * 100).toInt()
                 ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface

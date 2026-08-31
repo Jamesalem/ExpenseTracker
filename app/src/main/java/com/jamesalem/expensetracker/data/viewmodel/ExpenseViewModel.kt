@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.util.Date
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -265,7 +266,8 @@ class ExpenseViewModel @Inject constructor(
                 }
                 initForm()
             } catch (e: Exception) {
-                _userMessage.emit(context.getString(R.string.failed_to_save_expense, e.message ?: "Unknown error"))
+                Timber.e(e, "Failed to save a transaction")
+                _userMessage.emit(context.getString(R.string.failed_to_save_expense))
             }
         }
     }
@@ -277,7 +279,8 @@ class ExpenseViewModel @Inject constructor(
                 val messageRes = if (expense.type == Expense.ExpenseType.INCOME) R.string.income_deleted_successfully else R.string.expense_deleted_successfully
                 _userMessage.emit(context.getString(messageRes))
             } catch (e: Exception) {
-                _userMessage.emit(context.getString(R.string.failed_to_delete_expense, e.message ?: "Unknown error"))
+                Timber.e(e, "Failed to delete a transaction")
+                _userMessage.emit(context.getString(R.string.failed_to_delete_expense))
             }
         }
     }
