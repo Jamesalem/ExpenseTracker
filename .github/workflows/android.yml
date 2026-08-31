@@ -104,11 +104,27 @@ jobs:
           if-no-files-found: ignore
 
   instrumented:
-    name: Instrumented tests on an emulator
+    name: Instrumented tests (API ${{ matrix.api-level }})
     runs-on: ubuntu-latest
-    # The migration chain and the backup round trip can only be proven against real
-    # SQLite on a real Android runtime. Compiling androidTest, which the job above does,
-    # says nothing about whether either actually passes.
+    # The migration chain, the backup round trip and the screen-reader labels can only be
+    # proven against real SQLite on a real Android runtime. Compiling androidTest, which
+    # the job above does, says nothing about whether any of them actually pass.
+    strategy:
+      # Both levels report. Letting one cancel the other would hide exactly the case this
+      # matrix exists to cover.
+      fail-fast: false
+      matrix:
+        include:
+          # 25 is the declared minimum, chosen for reach on older and lower-end hardware.
+          # It is the least-used API level in development and therefore the one most
+          # likely to break unnoticed, which is the whole reason it is tested here.
+          - api-level: 25
+            target: default
+            arch: x86
+          # 29 stands in for a current device. Between them they bracket what ships.
+          - api-level: 29
+            target: default
+            arch: x86_64
     steps:
       - uses: actions/checkout@v4
 
@@ -131,12 +147,9 @@ jobs:
       - name: Run instrumented tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          # 29 rather than the minimum of 25: old system images are slow and flaky on CI,
-          # and nothing under test is version-specific. The migrations run the same SQL
-          # on every API level.
-          api-level: 29
-          target: default
-          arch: x86_64
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
           profile: pixel_2
           disable-animations: true
           script: ./gradlew connectedDebugAndroidTest --stacktrace
@@ -145,7 +158,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: instrumentation-report
+          name: instrumentation-report-api${{ matrix.api-level }}
           path: app/build/reports/androidTests/
           retention-days: 14
           if-no-files-found: ignore
