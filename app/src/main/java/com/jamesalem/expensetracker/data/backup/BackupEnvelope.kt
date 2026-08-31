@@ -57,6 +57,12 @@ data class BackupSettings(
     val useGroupingSeparator: Boolean = true,
     val budgetPeriod: String = BudgetPeriod.MONTHLY.name,
     val budgetAmount: Double = 0.0,
+    /**
+     * The emergency buffer the user typed in. Not derivable from anything else in the
+     * file — the app cannot see a savings account — so leaving it out loses it for good
+     * on a restore, and the health score quietly drops a pillar.
+     */
+    val declaredSavings: Double? = null,
     val customCategories: List<String> = emptyList(),
     val themeMode: String = ThemeMode.SYSTEM.name,
     val enableNotifications: Boolean = true,
@@ -78,6 +84,7 @@ fun AppSettings.toBackupSettings(): BackupSettings = BackupSettings(
     useGroupingSeparator = useGroupingSeparator,
     budgetPeriod = budgetPeriod.name,
     budgetAmount = budgetAmount,
+    declaredSavings = declaredSavings,
     customCategories = customCategories,
     themeMode = themeMode.name,
     enableNotifications = enableNotifications,
@@ -104,6 +111,7 @@ fun BackupSettings.applyTo(current: AppSettings): AppSettings = current.copy(
     useGroupingSeparator = useGroupingSeparator,
     budgetPeriod = enumOrDefault(budgetPeriod, current.budgetPeriod),
     budgetAmount = budgetAmount,
+    declaredSavings = declaredSavings,
     customCategories = customCategories,
     themeMode = enumOrDefault(themeMode, current.themeMode),
     enableNotifications = enableNotifications,

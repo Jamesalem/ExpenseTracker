@@ -133,6 +133,17 @@ android {
         warningsAsErrors = false
         checkReleaseBuilds = true
         disable += setOf("MissingTranslation")
+
+        // Accessibility is checked by the build rather than left to a manual pass with
+        // TalkBack. A screen reader is the only way some people use the app at all, and
+        // a control it cannot announce is unusable rather than merely awkward — so these
+        // fail the build instead of joining the warning list nobody reads.
+        error += setOf(
+            "ContentDescription",
+            "ClickableViewAccessibility",
+            "LabelFor",
+            "TouchTargetSizeCheck"
+        )
     }
 
     kapt {

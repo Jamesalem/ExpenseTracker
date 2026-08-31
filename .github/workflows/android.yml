@@ -89,3 +89,93 @@ jobs:
           path: app/build/outputs/mapping/release/mapping.txt
           retention-days: 14
           if-no-files-found: ignore
+
+  instrumented:
+    name: Instrumented tests on an emulator
+    runs-on: ubuntu-latest
+    # The migration chain and the backup round trip can only be proven against real
+    # SQLite on a real Android runtime. Compiling androidTest, which the job above does,
+    # says nothing about whether either actually passes.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM
+        # Without hardware acceleration the emulator is too slow to finish a CI job.
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run instrumented tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          # 29 rather than the minimum of 25: old system images are slow and flaky on CI,
+          # and nothing under test is version-specific. The migrations run the same SQL
+          # on every API level.
+          api-level: 29
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: ./gradlew connectedDebugAndroidTest --stacktrace
+
+      - name: Upload instrumentation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instrumentation-report
+          path: app/build/reports/androidTests/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  signing-smoke-test:
+    name: Signed release build
+    runs-on: ubuntu-latest
+    # Proves the release signing configuration works end to end, using a keystore
+    # generated and thrown away inside this job. The real upload keystore is never in
+    # this repository and never reaches CI: this checks the wiring, not the key.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Generate a throwaway keystore
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/ci-throwaway.jks" -alias ci -keyalg RSA -keysize 2048 -validity 1 -storepass throwaway -keypass throwaway -dname "CN=CI Throwaway, OU=CI, O=CI, L=CI, S=CI, C=NG"
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/ci-throwaway.jks
+          storePassword=throwaway
+          keyAlias=ci
+          keyPassword=throwaway
+          EOF
+
+      - name: Assemble signed release
+        run: ./gradlew assembleRelease bundleRelease --stacktrace
+
+      - name: Verify the artifact is actually signed
+        # assembleRelease succeeding does not prove the signing config was applied; a
+        # misconfigured build happily produces an unsigned APK.
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          test -f app/build/outputs/bundle/release/app-release.aab
+
+      - name: Remove the throwaway keystore
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/ci-throwaway.jks"
