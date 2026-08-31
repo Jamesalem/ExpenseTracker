@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,15 +43,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jamesalem.expensetracker.R
+import com.jamesalem.expensetracker.data.math.CurrencyTotals
+import com.jamesalem.expensetracker.data.math.LedgerMath
+import com.jamesalem.expensetracker.data.model.AppSettings
 import com.jamesalem.expensetracker.data.model.Expense
 import com.jamesalem.expensetracker.data.util.CurrencyFormatter
+import com.jamesalem.expensetracker.ui.components.AmountText
 import com.jamesalem.expensetracker.ui.components.AppCard
+import com.jamesalem.expensetracker.ui.components.EmptyState
 import com.jamesalem.expensetracker.ui.components.SectionHeader
 import com.jamesalem.expensetracker.ui.components.charts.CategoryBarChart
 import com.jamesalem.expensetracker.ui.components.charts.rememberChartSlices
@@ -60,7 +70,9 @@ import com.jamesalem.expensetracker.ui.components.cards.HealthScoreCard
 import com.jamesalem.expensetracker.ui.components.cards.SafeSpendPulseCard
 import com.jamesalem.expensetracker.ui.components.pickers.MonthPicker
 import com.jamesalem.expensetracker.ui.navigation.AppTabTopBar
+import com.jamesalem.expensetracker.ui.theme.Dimens
 import com.jamesalem.expensetracker.ui.theme.Shapes
+import com.jamesalem.expensetracker.ui.theme.moneySmall
 import com.jamesalem.expensetracker.ui.theme.progressColor
 import java.time.YearMonth
 
@@ -190,7 +202,29 @@ fun DashboardScreen(
                         budget = currentBudget,
                         settings = settings
                     )
-                    
+
+                    // Both read the month already on screen, so neither costs a query; the
+                    // arithmetic is cheap but not free on every recomposition.
+                    val currencyTotals = remember(state.expenses, settings.defaultCurrency) {
+                        CurrencyTotals.of(state.expenses, settings.defaultCurrency)
+                    }
+                    if (currencyTotals.hasMixedCurrencies) {
+                        MixedCurrencyNotice(
+                            totals = currencyTotals,
+                            settings = settings,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    val accountBalances = remember(state.expenses, settings.defaultCurrency) {
+                        LedgerMath.accountBalances(state.expenses, settings.defaultCurrency)
+                    }
+                    WalletBalancesCard(
+                        balances = accountBalances,
+                        settings = settings,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
                     CategoryBreakdownCard(
                         spentByCategory = state.spentByCategory,
                         currencyCode = settings.defaultCurrency,
@@ -276,6 +310,130 @@ private fun SpendingChartCard(
     }
 }
 
+/**
+ * Balance per account for the month on screen.
+ *
+ * Every transaction already carried an account and the field was editable, searchable and
+ * displayed, but nothing ever added the accounts up, so tagging Cash against Bank earned
+ * the user nothing back.
+ */
+@Composable
+private fun WalletBalancesCard(
+    balances: List<LedgerMath.AccountBalance>,
+    settings: AppSettings,
+    modifier: Modifier = Modifier
+) {
+    AppCard(modifier = modifier) {
+        SectionHeader(
+            title = stringResource(R.string.wallet_balances_title),
+            subtitle = stringResource(R.string.wallet_balances_subtitle)
+        )
+
+        if (balances.isEmpty()) {
+            EmptyState(
+                icon = Icons.Outlined.AccountBalanceWallet,
+                title = stringResource(R.string.wallet_balances_empty_title),
+                body = stringResource(R.string.wallet_balances_empty_body),
+                compact = true
+            )
+        } else {
+            balances.forEach { balance ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = balance.account,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.wallet_transaction_count,
+                                balance.transactionCount,
+                                balance.transactionCount
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    // A balance is neither an expense nor income, so it carries a sign
+                    // rather than the red/green convention.
+                    AmountText(
+                        amount = balance.balance,
+                        currencyCode = settings.defaultCurrency,
+                        showSign = true,
+                        decimalPlaces = settings.decimalPlaces,
+                        useGrouping = settings.useGroupingSeparator
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * What the totals above leave out.
+ *
+ * Deliberately not an alert: nothing has gone wrong. The app has no way to obtain an
+ * exchange rate offline, so amounts in another currency are reported on their own rather
+ * than added into a figure that would not be money.
+ */
+@Composable
+private fun MixedCurrencyNotice(
+    totals: CurrencyTotals.Totals,
+    settings: AppSettings,
+    modifier: Modifier = Modifier
+) {
+    AppCard(modifier = modifier) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimens.iconM)
+            )
+            Spacer(Modifier.width(Dimens.small))
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.extraSmall)) {
+                Text(
+                    text = stringResource(R.string.mixed_currency_title),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.mixed_currency_body,
+                        totals.otherCurrencyCount,
+                        totals.otherCurrencyCount
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                totals.otherCurrencies.forEach { (code, net) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = code,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        AmountText(
+                            amount = net,
+                            currencyCode = code,
+                            style = MaterialTheme.typography.moneySmall,
+                            showSign = true,
+                            decimalPlaces = settings.decimalPlaces,
+                            useGrouping = settings.useGroupingSeparator
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun SummaryCard(
     title: String,
@@ -352,7 +510,14 @@ fun CategoryBreakdownCard(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Text(category, style = MaterialTheme.typography.bodyMedium)
-                            Text("${"%.1f".format(java.util.Locale.getDefault(), progress * 100)}%", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                            Text(
+                                stringResource(
+                                    R.string.percent_of_total,
+                                    "%.1f".format(java.util.Locale.getDefault(), progress * 100)
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                         LinearProgressIndicator(
                             progress = { progress },
