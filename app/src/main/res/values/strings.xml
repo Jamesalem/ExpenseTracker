@@ -402,7 +402,7 @@
     <string name="account_wallet">Account / Wallet</string>
     <string name="tags">Tags</string>
     <string name="lock_unusable_title">App lock needs setting up</string>
-    <string name="lock_unusable_body">App lock is switched on, but no PIN was ever saved and biometrics aren't available on this device. Your records are safe — turn the lock off to continue, then set it up again from Settings.</string>
+    <string name="lock_unusable_body">App lock is switched on, but no PIN was ever saved and no biometrics are enrolled on this device. Your records are safe — turn the lock off to continue, then set it up again from Settings.</string>
     <string name="lock_unusable_action">Turn off app lock and continue</string>
     <string name="currency_new_entries_title">Use for new entries only</string>
     <string name="currency_new_entries_body">Records you have already saved keep the currency they were entered in. Only new transactions will use %1$s.</string>
