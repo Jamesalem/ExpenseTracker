@@ -108,6 +108,14 @@ android {
         buildConfig = true
     }
 
+    // MigrationTestHelper opens the exported schemas from the test APK's assets. Without
+    // this they are written to the project but never packaged, and every migration test
+    // fails on device with "Cannot find the schema file in the assets folder" — which no
+    // amount of compiling androidTest reveals, because the failure is at run time.
+    sourceSets.getByName("androidTest") {
+        assets.srcDirs(files("$projectDir/schemas"))
+    }
+
     packaging {
         resources {
             excludes += setOf(
