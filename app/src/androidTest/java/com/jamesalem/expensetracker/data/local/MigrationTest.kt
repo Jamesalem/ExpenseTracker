@@ -68,10 +68,10 @@ class MigrationTest {
      */
     @Test
     fun migration15to16IsSafeWhenTheColumnAlreadyExists() {
-        helper.createDatabase(TEST_DB, 15).apply {
-            execSQL("ALTER TABLE `app_settings` ADD COLUMN `hasCompletedOnboarding` INTEGER NOT NULL DEFAULT 1")
-            close()
-        }
+        // No setup needed: the exported v15 schema already carries the column, because
+        // that is the shape Room builds straight from the entities. Adding it here as
+        // well was the failure — the test, not the migration, hit "duplicate column".
+        helper.createDatabase(TEST_DB, 15).close()
         helper.runMigrationsAndValidate(TEST_DB, LATEST, true, *allMigrations).close()
     }
 

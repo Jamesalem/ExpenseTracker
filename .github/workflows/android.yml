@@ -46,6 +46,19 @@ jobs:
         # and nothing else in the pipeline would catch them failing to build.
         run: ./gradlew assembleDebugAndroidTest --stacktrace
 
+      - name: Upload exported Room schemas
+        # Room writes the schema for the version being built. The migration tests read
+        # these from the test APK's assets, so a version whose JSON was never generated
+        # and committed cannot be validated against. Uploading them here is how the
+        # missing one gets into the repository.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room-schemas
+          path: app/schemas/
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Upload test report
         # Uploaded on failure too: the report is the only way to see which case broke.
         if: always()
