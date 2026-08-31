@@ -2,6 +2,7 @@ package com.jamesalem.expensetracker.data.math
 
 import com.jamesalem.expensetracker.data.model.BillingCycle
 import com.jamesalem.expensetracker.data.model.Expense
+import com.jamesalem.expensetracker.data.model.RecurringDirection
 import com.jamesalem.expensetracker.data.model.Subscription
 
 /**
@@ -22,9 +23,28 @@ object SubscriptionMath {
         return if (months <= 0.0) amount else amount / months
     }
 
-    /** Combined monthly-equivalent cost of [subscriptions]. */
+    /**
+     * Combined monthly-equivalent cost of the outgoing entries in [subscriptions].
+     *
+     * Filtered by direction because the same table now holds recurring income: totalling
+     * everything would count a salary as a bill and report a commitment load above 100%.
+     */
     fun monthlyEquivalentTotal(subscriptions: List<Subscription>): Double =
-        subscriptions.sumOf { monthlyEquivalent(it.amount, it.billingCycle) }
+        subscriptions
+            .filter { it.direction == RecurringDirection.EXPENSE }
+            .sumOf { monthlyEquivalent(it.amount, it.billingCycle) }
+
+    /**
+     * Combined monthly-equivalent value of recurring income.
+     *
+     * Salary is the most predictable event in most budgets and the one input the health
+     * score cannot work without, so declaring it once is worth more to the score than
+     * weeks of logging individual transactions.
+     */
+    fun monthlyIncomeTotal(subscriptions: List<Subscription>): Double =
+        subscriptions
+            .filter { it.direction == RecurringDirection.INCOME }
+            .sumOf { monthlyEquivalent(it.amount, it.billingCycle) }
 
     /**
      * How much of [expenses] was already logged by paying one of [subscriptions] through

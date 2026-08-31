@@ -26,11 +26,14 @@ class ExpenseRepositoryImpl @Inject constructor(
     override fun observeExpenseById(id: Long): Flow<Expense> =
         dao.observeById(id)
 
-    override fun observeTotalIncome(): Flow<Double> =
-        dao.observeTotalIncome().map { it ?: 0.0 }
+    override fun observeTotalIncomeIn(currency: String): Flow<Double> =
+        dao.observeTotalIncomeIn(currency).map { it ?: 0.0 }
 
-    override fun observeTotalExpense(): Flow<Double> =
-        dao.observeTotalExpense().map { it ?: 0.0 }
+    override fun observeTotalExpenseIn(currency: String): Flow<Double> =
+        dao.observeTotalExpenseIn(currency).map { it ?: 0.0 }
+
+    override fun observeForeignCurrencyCount(currency: String): Flow<Int> =
+        dao.observeForeignCurrencyCount(currency)
 
     override suspend fun getExpenseById(id: Long): Expense? =
         dao.getById(id)

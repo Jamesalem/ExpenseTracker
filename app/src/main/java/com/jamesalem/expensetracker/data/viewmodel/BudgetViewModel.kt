@@ -51,14 +51,6 @@ class BudgetViewModel @Inject constructor(
     }
 
     /**
-     * Return the budget for the given period key, or null if none.
-     */
-    fun getBudgetForPeriod(periodKey: String): Budget? =
-        (uiState.value as? BudgetUiState.Success)
-            ?.budgets
-            ?.firstOrNull { it.periodKey == periodKey }
-
-    /**
      * Create or update a budget for the given period.
      */
     fun saveBudget(periodKey: String, amount: Double) {
