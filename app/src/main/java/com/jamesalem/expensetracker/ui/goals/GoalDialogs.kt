@@ -24,25 +24,42 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.jamesalem.expensetracker.R
+import com.jamesalem.expensetracker.data.model.SavingsGoal
 import com.jamesalem.expensetracker.data.util.CurrencyFormatter
 import com.jamesalem.expensetracker.ui.components.AmountInputPattern
 import com.jamesalem.expensetracker.ui.components.AppDateFormatter
 import com.jamesalem.expensetracker.ui.components.CurrencyPrefix
 import com.jamesalem.expensetracker.ui.components.OptionalDateField
+import com.jamesalem.expensetracker.ui.components.amountToInput
 import com.jamesalem.expensetracker.ui.theme.Dimens
 import com.jamesalem.expensetracker.ui.theme.Shapes
 import java.time.LocalDate
 
+/**
+ * Creates a goal, or edits one that already exists.
+ *
+ * One dialog rather than two: the fields, the validation and the wording are the same,
+ * and the only thing an edit changes is where the initial values come from. What is put
+ * aside is not editable here — that is what the contribution dialog is for, and letting
+ * the total be overwritten in passing would make an accidental edit look like a deposit.
+ */
 @Composable
-fun AddGoalDialog(
+fun GoalEditorDialog(
     currencyCode: String,
     onDismiss: () -> Unit,
-    onConfirm: (name: String, targetAmount: Double, targetDate: LocalDate?, note: String?) -> Unit
+    onConfirm: (name: String, targetAmount: Double, targetDate: LocalDate?, note: String?) -> Unit,
+    existing: SavingsGoal? = null
 ) {
-    var name by remember { mutableStateOf("") }
-    var targetText by remember { mutableStateOf("") }
-    var targetDate by remember { mutableStateOf<LocalDate?>(null) }
-    var note by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf(existing?.name.orEmpty()) }
+    var targetText by remember {
+        mutableStateOf(existing?.targetAmount?.let(::amountToInput).orEmpty())
+    }
+    var targetDate by remember {
+        // A stored date that cannot be parsed is treated as no date rather than crashing
+        // the dialog; the user can simply set one.
+        mutableStateOf(existing?.targetDateString?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
+    }
+    var note by remember { mutableStateOf(existing?.note.orEmpty()) }
 
     val target = targetText.toDoubleOrNull()
     val isValid = name.isNotBlank() && target != null && target > 0.0
@@ -50,7 +67,13 @@ fun AddGoalDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = Shapes.extraLarge,
-        title = { Text(stringResource(R.string.goals_add_title)) },
+        title = {
+            Text(
+                stringResource(
+                    if (existing == null) R.string.goals_add_title else R.string.goals_edit_title
+                )
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),

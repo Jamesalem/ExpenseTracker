@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.FloatingActionButton
@@ -101,6 +102,7 @@ fun DebtsScreen(
     val today = remember { LocalDate.now() }
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Debt?>(null) }
     var settling by remember { mutableStateOf<Debt?>(null) }
     var deleting by remember { mutableStateOf<Debt?>(null) }
 
@@ -165,6 +167,7 @@ fun DebtsScreen(
                     debts = owedToMe,
                     currencyCode = currencyCode,
                     today = today,
+                    onEdit = { editing = it },
                     onSettle = { settling = it },
                     onDelete = { deleting = it }
                 )
@@ -174,6 +177,7 @@ fun DebtsScreen(
                     debts = iOwe,
                     currencyCode = currencyCode,
                     today = today,
+                    onEdit = { editing = it },
                     onSettle = { settling = it },
                     onDelete = { deleting = it }
                 )
@@ -182,7 +186,7 @@ fun DebtsScreen(
     }
 
     if (showAddDialog) {
-        AddDebtDialog(
+        DebtEditorDialog(
             currencyCode = currencyCode,
             onDismiss = { showAddDialog = false },
             onConfirm = { counterparty, direction, principal, dueDate, note ->
@@ -194,6 +198,25 @@ fun DebtsScreen(
                     note = note
                 )
                 showAddDialog = false
+            }
+        )
+    }
+
+    editing?.let { debt ->
+        DebtEditorDialog(
+            currencyCode = currencyCode,
+            existing = debt,
+            onDismiss = { editing = null },
+            onConfirm = { counterparty, direction, principal, dueDate, note ->
+                viewModel.updateDebt(
+                    debtId = debt.id,
+                    counterparty = counterparty,
+                    direction = direction,
+                    principal = principal,
+                    dueDate = dueDate,
+                    note = note
+                )
+                editing = null
             }
         )
     }
@@ -232,6 +255,7 @@ private fun LazyListScope.debtSection(
     debts: List<Debt>,
     currencyCode: String,
     today: LocalDate,
+    onEdit: (Debt) -> Unit,
     onSettle: (Debt) -> Unit,
     onDelete: (Debt) -> Unit
 ) {
@@ -244,6 +268,7 @@ private fun LazyListScope.debtSection(
             debt = debt,
             currencyCode = currencyCode,
             today = today,
+            onEdit = { onEdit(debt) },
             onSettle = { onSettle(debt) },
             onDelete = { onDelete(debt) }
         )
@@ -336,6 +361,7 @@ private fun DebtCard(
     debt: Debt,
     currencyCode: String,
     today: LocalDate,
+    onEdit: () -> Unit,
     onSettle: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -432,6 +458,13 @@ private fun DebtCard(
                 Text(stringResource(R.string.debts_settle_action))
             }
             Spacer(Modifier.weight(1f))
+            IconButton(onClick = onEdit) {
+                Icon(
+                    imageVector = Icons.Filled.Edit,
+                    contentDescription = stringResource(R.string.debts_edit_action),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Filled.Delete,

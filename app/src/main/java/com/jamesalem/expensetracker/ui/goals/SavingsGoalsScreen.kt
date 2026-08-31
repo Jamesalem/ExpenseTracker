@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material3.FloatingActionButton
@@ -92,6 +93,7 @@ fun SavingsGoalsScreen(
     val currencyCode by viewModel.currencyCode.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<LedgerMath.GoalProgress?>(null) }
     var contributingTo by remember { mutableStateOf<LedgerMath.GoalProgress?>(null) }
     var archiving by remember { mutableStateOf<LedgerMath.GoalProgress?>(null) }
     var deleting by remember { mutableStateOf<LedgerMath.GoalProgress?>(null) }
@@ -153,6 +155,7 @@ fun SavingsGoalsScreen(
                     GoalCard(
                         progress = progress,
                         currencyCode = currencyCode,
+                        onEdit = { editing = progress },
                         onContribute = { contributingTo = progress },
                         onArchive = { archiving = progress },
                         onDelete = { deleting = progress }
@@ -163,7 +166,7 @@ fun SavingsGoalsScreen(
     }
 
     if (showAddDialog) {
-        AddGoalDialog(
+        GoalEditorDialog(
             currencyCode = currencyCode,
             onDismiss = { showAddDialog = false },
             onConfirm = { name, targetAmount, targetDate, note ->
@@ -174,6 +177,24 @@ fun SavingsGoalsScreen(
                     note = note
                 )
                 showAddDialog = false
+            }
+        )
+    }
+
+    editing?.let { progress ->
+        GoalEditorDialog(
+            currencyCode = currencyCode,
+            existing = progress.goal,
+            onDismiss = { editing = null },
+            onConfirm = { name, targetAmount, targetDate, note ->
+                viewModel.updateGoal(
+                    goalId = progress.goal.id,
+                    name = name,
+                    targetAmount = targetAmount,
+                    targetDate = targetDate,
+                    note = note
+                )
+                editing = null
             }
         )
     }
@@ -242,6 +263,7 @@ private fun GoalTotals(
 private fun GoalCard(
     progress: LedgerMath.GoalProgress,
     currencyCode: String,
+    onEdit: () -> Unit,
     onContribute: () -> Unit,
     onArchive: () -> Unit,
     onDelete: () -> Unit
@@ -370,6 +392,13 @@ private fun GoalCard(
                 Text(stringResource(R.string.goals_contribute_action))
             }
             Spacer(Modifier.weight(1f))
+            IconButton(onClick = onEdit) {
+                Icon(
+                    imageVector = Icons.Filled.Edit,
+                    contentDescription = stringResource(R.string.goals_edit_action),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             IconButton(onClick = onArchive) {
                 Icon(
                     imageVector = Icons.Filled.Archive,

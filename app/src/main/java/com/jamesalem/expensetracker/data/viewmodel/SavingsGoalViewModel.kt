@@ -68,8 +68,31 @@ class SavingsGoalViewModel @Inject constructor(
         }
     }
 
-    fun updateGoal(goal: SavingsGoal) {
-        viewModelScope.launch { goalDao.update(goal) }
+    /**
+     * Corrects the details of a goal, leaving what has been put aside untouched.
+     *
+     * Takes the edited fields rather than a whole entity so the screen never has to
+     * assemble one, and so a stale copy held in the UI cannot silently overwrite a
+     * contribution recorded since it was read.
+     */
+    fun updateGoal(
+        goalId: Long,
+        name: String,
+        targetAmount: Double,
+        targetDate: LocalDate?,
+        note: String? = null
+    ) {
+        viewModelScope.launch {
+            val goal = goalDao.getById(goalId) ?: return@launch
+            goalDao.update(
+                goal.copy(
+                    name = name.ifBlank { goal.name },
+                    targetAmount = targetAmount.coerceAtLeast(0.0),
+                    targetDateString = targetDate?.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    note = note?.takeIf { it.isNotBlank() }
+                )
+            )
+        }
     }
 
     /**

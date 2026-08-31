@@ -28,6 +28,8 @@ import androidx.compose.ui.res.stringResource
 import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.util.CurrencyHelper
 import com.jamesalem.expensetracker.ui.theme.Dimens
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -50,6 +52,22 @@ val AppDateFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(Form
 
 /** Digits with at most two decimal places, matching the amount fields elsewhere. */
 val AmountInputPattern = Regex("^\\d*\\.?\\d{0,2}$")
+
+/**
+ * A stored amount as the text an amount field will accept back.
+ *
+ * Deliberately not the localised form: [AmountInputPattern] only admits a dot, so a
+ * locale that groups with dots or separates decimals with a comma would produce a value
+ * the user could not then edit. Trailing zeros are dropped so a target of 1500 opens as
+ * "1500" rather than "1500.00".
+ */
+fun amountToInput(value: Double): String {
+    if (value <= 0.0) return ""
+    return BigDecimal.valueOf(value)
+        .setScale(2, RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()
+}
 
 /**
  * A date the user may leave unset.

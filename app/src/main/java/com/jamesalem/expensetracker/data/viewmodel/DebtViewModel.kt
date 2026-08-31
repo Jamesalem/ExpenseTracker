@@ -109,8 +109,37 @@ class DebtViewModel @Inject constructor(
         }
     }
 
-    fun updateDebt(debt: Debt) {
-        viewModelScope.launch { debtDao.update(debt) }
+    /**
+     * Corrects the details of a debt without disturbing what has been repaid.
+     *
+     * Lowering the principal below what is already settled would otherwise leave a debt
+     * owing a negative amount, so repayments are capped at the new figure and the settled
+     * flag is recomputed from it — an amount revised downwards can close the debt outright.
+     */
+    fun updateDebt(
+        debtId: Long,
+        counterparty: String,
+        direction: DebtDirection,
+        principal: Double,
+        dueDate: LocalDate?,
+        note: String? = null
+    ) {
+        viewModelScope.launch {
+            val debt = debtDao.getById(debtId) ?: return@launch
+            val newPrincipal = principal.coerceAtLeast(0.0)
+            val settled = debt.settledAmount.coerceAtMost(newPrincipal)
+            debtDao.update(
+                debt.copy(
+                    counterparty = counterparty.ifBlank { debt.counterparty },
+                    direction = direction,
+                    principal = newPrincipal,
+                    settledAmount = settled,
+                    isSettled = settled >= newPrincipal,
+                    dueDateString = dueDate?.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    note = note?.takeIf { it.isNotBlank() }
+                )
+            )
+        }
     }
 
     fun deleteDebt(debtId: Long) {

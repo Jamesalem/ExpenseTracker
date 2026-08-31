@@ -387,6 +387,8 @@
 
     <string name="goals_archive_title">Archive this goal</string>
     <string name="goals_archive_body">%1$s leaves this list but stays in your records, so a goal you met is not thrown away.</string>
+    <string name="goals_edit_title">Edit goal</string>
+    <string name="goals_edit_action">Edit goal</string>
     <string name="goals_delete_title">Delete this goal</string>
     <string name="goals_delete_body">This removes %1$s and the amount saved against it. It cannot be undone.</string>
 
@@ -435,6 +437,8 @@
     <string name="debts_settle_record_body_in">Writes a matching income entry for this repayment. Leave it off if you already logged the transfer yourself, because counting it twice is worse than not counting it.</string>
     <string name="debts_settle_record_body_out">Writes a matching expense entry for this repayment. Leave it off if you already logged the transfer yourself, because counting it twice is worse than not counting it.</string>
 
+    <string name="debts_edit_title">Edit record</string>
+    <string name="debts_edit_action">Edit record</string>
     <string name="debts_delete_title">Delete this record</string>
     <string name="debts_delete_body">This removes the record for %1$s along with anything already repaid against it. It cannot be undone.</string>
 

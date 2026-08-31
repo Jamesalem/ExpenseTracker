@@ -40,14 +40,22 @@ import com.jamesalem.expensetracker.data.util.CurrencyFormatter
 import com.jamesalem.expensetracker.ui.components.AmountInputPattern
 import com.jamesalem.expensetracker.ui.components.CurrencyPrefix
 import com.jamesalem.expensetracker.ui.components.OptionalDateField
+import com.jamesalem.expensetracker.ui.components.amountToInput
 import com.jamesalem.expensetracker.ui.theme.Dimens
 import com.jamesalem.expensetracker.ui.theme.Shapes
 import java.time.LocalDate
 
 
 
+/**
+ * Records a debt, or edits one that already exists.
+ *
+ * A single dialog for both: an edit differs only in where the initial values come from.
+ * What has been repaid is not editable here, so a correction to the amount owed cannot be
+ * mistaken for a repayment.
+ */
 @Composable
-fun AddDebtDialog(
+fun DebtEditorDialog(
     currencyCode: String,
     onDismiss: () -> Unit,
     onConfirm: (
@@ -56,13 +64,19 @@ fun AddDebtDialog(
         principal: Double,
         dueDate: LocalDate?,
         note: String?
-    ) -> Unit
+    ) -> Unit,
+    existing: Debt? = null
 ) {
-    var counterparty by remember { mutableStateOf("") }
-    var direction by remember { mutableStateOf(DebtDirection.OWED_TO_ME) }
-    var principalText by remember { mutableStateOf("") }
-    var dueDate by remember { mutableStateOf<LocalDate?>(null) }
-    var note by remember { mutableStateOf("") }
+    var counterparty by remember { mutableStateOf(existing?.counterparty.orEmpty()) }
+    var direction by remember { mutableStateOf(existing?.direction ?: DebtDirection.OWED_TO_ME) }
+    var principalText by remember {
+        mutableStateOf(existing?.principal?.let(::amountToInput).orEmpty())
+    }
+    var dueDate by remember {
+        // An unparseable stored date is treated as no date rather than failing the dialog.
+        mutableStateOf(existing?.dueDateString?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
+    }
+    var note by remember { mutableStateOf(existing?.note.orEmpty()) }
 
     val principal = principalText.toDoubleOrNull()
     val isValid = counterparty.isNotBlank() && principal != null && principal > 0.0
@@ -70,7 +84,13 @@ fun AddDebtDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = Shapes.extraLarge,
-        title = { Text(stringResource(R.string.debts_add_title)) },
+        title = {
+            Text(
+                stringResource(
+                    if (existing == null) R.string.debts_add_title else R.string.debts_edit_title
+                )
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
