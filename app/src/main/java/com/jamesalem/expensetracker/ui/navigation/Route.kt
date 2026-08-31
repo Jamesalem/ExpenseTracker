@@ -52,6 +52,8 @@ sealed class Route(val route: String) {
     data object FinancialHealth : Route("insights/health")
 
     data object Subscriptions : Route("more/subscriptions")
+    data object SavingsGoals : Route("more/goals")
+    data object Debts : Route("more/debts")
     data object TimeTracker : Route("more/time")
     data object TimeLogs : Route("more/time/logs")
     data object Categories : Route("more/categories")
