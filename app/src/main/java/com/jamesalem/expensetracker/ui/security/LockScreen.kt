@@ -85,7 +85,7 @@ fun LockScreen(
             val manager = BiometricPromptManager(act)
             manager.showBiometricPrompt(
                 title = context.getString(R.string.unlock_app_title),
-                subtitle = context.getString(R.string.biometric_prompt_title),
+                subtitle = context.getString(R.string.biometric_prompt_subtitle),
                 onSuccess = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onUnlocked() 
