@@ -20,13 +20,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.math.AnomalyDetector
+import com.jamesalem.expensetracker.data.util.CurrencyFormatter
 import com.jamesalem.expensetracker.ui.components.AmountText
 import com.jamesalem.expensetracker.ui.components.AppCard
 import com.jamesalem.expensetracker.ui.components.AppCardTone
 import com.jamesalem.expensetracker.ui.theme.Dimens
 import com.jamesalem.expensetracker.ui.theme.moneySmall
+import java.util.Locale
 
 @Composable
 fun AnomalyAlertCard(
@@ -89,7 +93,14 @@ fun AnomalyAlertCard(
                     )
                 }
                 Text(
-                    text = topAnomaly.reason,
+                    // Composed here rather than in the detector: only the UI knows the
+                    // locale and the currency to state the usual figure in.
+                    text = stringResource(
+                        R.string.anomaly_reason,
+                        topAnomaly.category,
+                        String.format(Locale.getDefault(), "%.1f", topAnomaly.multipleOfUsual),
+                        CurrencyFormatter.format(topAnomaly.medianCategorySpend, currencyCode)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     maxLines = 2,

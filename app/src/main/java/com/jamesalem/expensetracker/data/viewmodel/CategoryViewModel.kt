@@ -1,11 +1,14 @@
 // data/viewmodel/CategoryViewModel.kt
 package com.jamesalem.expensetracker.data.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.model.Category
 import com.jamesalem.expensetracker.data.repository.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -14,11 +17,15 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
 class CategoryViewModel @Inject constructor(
-    private val repository: CategoryRepository
+    private val repository: CategoryRepository,
+    // Held so the messages below can be translated; the application context outlives the
+    // view model, so this leaks nothing.
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     sealed class CategoryUiState {
@@ -39,8 +46,11 @@ class CategoryViewModel @Inject constructor(
         viewModelScope.launch {
             repository.getAllCategories()
                 .catch { e ->
+                    // The exception text belongs in the log: it is untranslated and names
+                    // internals the user can do nothing about.
+                    Timber.e(e, "Failed to observe categories")
                     _uiState.value = CategoryUiState.Error(
-                        "Error loading categories: ${e.message ?: "Unknown error"}"
+                        context.getString(R.string.categories_load_failed)
                     )
                 }
                 .collect { cats ->
@@ -54,9 +64,10 @@ class CategoryViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.insertCategory(Category(name = name.trim(), type = type))
-                _userMessage.emit("Category added successfully")
+                _userMessage.emit(context.getString(R.string.category_added))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to add category: ${e.message ?: "Unknown error"}")
+                Timber.e(e, "Failed to add a category")
+                _userMessage.emit(context.getString(R.string.category_add_failed))
             }
         }
     }
@@ -65,9 +76,10 @@ class CategoryViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.updateCategory(category)
-                _userMessage.emit("Category updated successfully")
+                _userMessage.emit(context.getString(R.string.category_updated))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to update category: ${e.message ?: "Unknown error"}")
+                Timber.e(e, "Failed to update a category")
+                _userMessage.emit(context.getString(R.string.category_update_failed))
             }
         }
     }
@@ -76,9 +88,10 @@ class CategoryViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.deleteCategory(category)
-                _userMessage.emit("Category deleted successfully")
+                _userMessage.emit(context.getString(R.string.category_deleted))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to delete category: ${e.message ?: "Unknown error"}")
+                Timber.e(e, "Failed to delete a category")
+                _userMessage.emit(context.getString(R.string.category_delete_failed))
             }
         }
     }

@@ -1,17 +1,17 @@
 package com.jamesalem.expensetracker.data.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.dao.SavingsGoalDao
 import com.jamesalem.expensetracker.data.math.LedgerMath
 import com.jamesalem.expensetracker.data.model.SavingsGoal
 import com.jamesalem.expensetracker.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -22,7 +22,10 @@ import javax.inject.Inject
 @HiltViewModel
 class SavingsGoalViewModel @Inject constructor(
     private val goalDao: SavingsGoalDao,
-    settingsRepo: SettingsRepository
+    settingsRepo: SettingsRepository,
+    // A goal saved without a name is stored under a placeholder, and that placeholder
+    // ends up in the user's records, so it has to be translatable.
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     val currencyCode: StateFlow<String> = settingsRepo.appSettings
@@ -34,9 +37,6 @@ class SavingsGoalViewModel @Inject constructor(
         .map { list -> list.map { LedgerMath.goalProgress(it) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val _userMessage = MutableSharedFlow<String>()
-    val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
-
     fun addGoal(
         name: String,
         targetAmount: Double,
@@ -46,7 +46,7 @@ class SavingsGoalViewModel @Inject constructor(
         viewModelScope.launch {
             goalDao.insert(
                 SavingsGoal(
-                    name = name.ifBlank { "Savings goal" },
+                    name = name.ifBlank { context.getString(R.string.goals_unnamed) },
                     targetAmount = targetAmount.coerceAtLeast(0.0),
                     targetDateString = targetDate?.format(DateTimeFormatter.ISO_LOCAL_DATE),
                     note = note?.takeIf { it.isNotBlank() },

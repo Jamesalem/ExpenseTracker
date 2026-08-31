@@ -15,8 +15,8 @@ class BiometricPromptManager(
 ) {
 
     fun showBiometricPrompt(
-        title: String = "Unlock Expense Tracker",
-        subtitle: String = "Authenticate to access your private financial data",
+        title: String = activity.getString(R.string.biometric_prompt_title),
+        subtitle: String = activity.getString(R.string.biometric_prompt_subtitle),
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -38,7 +38,7 @@ class BiometricPromptManager(
 
                     override fun onAuthenticationFailed() {
                         super.onAuthenticationFailed()
-                        onError("Authentication failed. Please try again.")
+                        onError(activity.getString(R.string.biometric_failed_retry))
                     }
                 }
             )
@@ -61,7 +61,9 @@ class BiometricPromptManager(
 
             prompt.authenticate(promptInfoBuilder.build())
         } catch (e: Exception) {
-            onError(e.localizedMessage ?: "Biometric authentication error")
+            // localizedMessage comes from the platform in the device language; the
+            // fallback has to be a resource so it is not the one English string left.
+            onError(e.localizedMessage ?: activity.getString(R.string.biometric_error_generic))
         }
     }
 

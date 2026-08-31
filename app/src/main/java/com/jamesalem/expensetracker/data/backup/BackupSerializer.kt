@@ -22,9 +22,19 @@ object BackupSerializer {
         prettyPrint = true
     }
 
+    /**
+     * The outcome of reading a file.
+     *
+     * A rejection carries a reason, not a sentence. This object is deliberately free of
+     * Android, so it has no access to resources and any message it wrote would reach the
+     * user in English whatever language the app is running in.
+     */
     sealed interface DecodeResult {
         data class Ok(val envelope: BackupEnvelope) : DecodeResult
-        data class Rejected(val message: String) : DecodeResult
+        data class Rejected(
+            val reason: ImportResult.Reason,
+            val fileFormat: Int = 0
+        ) : DecodeResult
     }
 
     fun encode(envelope: BackupEnvelope): String = json.encodeToString(envelope)
@@ -32,7 +42,7 @@ object BackupSerializer {
     fun decode(raw: String): DecodeResult {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) {
-            return DecodeResult.Rejected("The backup file is empty.")
+            return DecodeResult.Rejected(ImportResult.Reason.EMPTY_FILE)
         }
 
         return try {
@@ -43,18 +53,17 @@ object BackupSerializer {
                 val envelope = json.decodeFromString<BackupEnvelope>(trimmed)
                 when {
                     envelope.schemaVersion < 1 ->
-                        DecodeResult.Rejected("This file does not look like an Expense Tracker backup.")
+                        DecodeResult.Rejected(ImportResult.Reason.NOT_A_BACKUP)
                     envelope.schemaVersion > BACKUP_SCHEMA_VERSION ->
                         DecodeResult.Rejected(
-                            "This backup was made by a newer version of the app " +
-                                "(format ${envelope.schemaVersion}, this build reads up to " +
-                                "$BACKUP_SCHEMA_VERSION). Update the app and try again."
+                            reason = ImportResult.Reason.NEWER_FORMAT,
+                            fileFormat = envelope.schemaVersion
                         )
                     else -> DecodeResult.Ok(envelope)
                 }
             }
         } catch (e: Exception) {
-            DecodeResult.Rejected("The backup file could not be read: ${e.message ?: "unrecognised format"}")
+            DecodeResult.Rejected(ImportResult.Reason.UNREADABLE)
         }
     }
 }

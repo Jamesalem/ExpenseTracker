@@ -1,13 +1,18 @@
 package com.jamesalem.expensetracker.data.math
 
 import com.jamesalem.expensetracker.data.model.Expense
-import com.jamesalem.expensetracker.data.model.Subscription
 import kotlin.math.abs
 
 /**
- * On-Device Anomaly & Price-Creep Detection Engine.
- * Uses robust non-parametric statistics (Median Absolute Deviation / Modified Z-Score)
- * to detect abnormal spending spikes and subscription price jumps.
+ * Finds transactions that are out of character for their own category.
+ *
+ * Compares each amount against the median for its category using the modified z-score,
+ * which is built on the median absolute deviation. A mean and a standard deviation would
+ * be dragged upwards by the very outlier being looked for; the median is not, so one
+ * unusual month does not make the next one look normal.
+ *
+ * Reports the figures rather than a sentence about them: this runs below the UI and has
+ * neither a locale nor a currency to phrase one with.
  */
 object AnomalyDetector {
 
@@ -19,16 +24,8 @@ object AnomalyDetector {
         val medianCategorySpend: Double,
         val modifiedZScore: Double,
         val isAnomaly: Boolean,
-        val reason: String
-    )
-
-    data class SubscriptionCreepAlert(
-        val subscriptionId: Long,
-        val title: String,
-        val previousAmount: Double,
-        val currentAmount: Double,
-        val percentageIncrease: Double,
-        val alertMessage: String
+        /** How many times the category's usual spend this one is, e.g. 3.4. */
+        val multipleOfUsual: Double
     )
 
     /**
@@ -62,7 +59,6 @@ object AnomalyDetector {
                 // Modified Z-Score: M_i = 0.6745 * (x_i - median) / MAD
                 val modifiedZ = (0.6745 * (expense.amount - median)) / mad
                 if (modifiedZ >= threshold) {
-                    val multiplier = String.format(java.util.Locale.getDefault(), "%.1f", expense.amount / median.coerceAtLeast(1.0))
                     results.add(
                         AnomalyResult(
                             expenseId = expense.id,
@@ -72,7 +68,9 @@ object AnomalyDetector {
                             medianCategorySpend = median,
                             modifiedZScore = modifiedZ,
                             isAnomaly = true,
-                            reason = "Unusually large ${expense.category} expense (${multiplier}x higher than your usual ${String.format(java.util.Locale.getDefault(), "%.2f", median)})"
+                            // The figures, not a sentence about them: the card has the
+                            // locale and the currency, and this object has neither.
+                            multipleOfUsual = expense.amount / median.coerceAtLeast(0.01)
                         )
                     )
                 }
@@ -80,31 +78,6 @@ object AnomalyDetector {
         }
 
         return results.sortedByDescending { it.modifiedZScore }
-    }
-
-    /**
-     * Checks if a recurring subscription had an unexpected price hike.
-     */
-    fun checkSubscriptionCreep(
-        currentSub: Subscription,
-        previousPaidAmount: Double?
-    ): SubscriptionCreepAlert? {
-        if (previousPaidAmount == null || previousPaidAmount <= 0) return null
-        if (currentSub.amount > previousPaidAmount) {
-            val increase = currentSub.amount - previousPaidAmount
-            val pct = (increase / previousPaidAmount) * 100.0
-            if (pct >= 5.0) { // At least 5% increase
-                return SubscriptionCreepAlert(
-                    subscriptionId = currentSub.id,
-                    title = currentSub.title,
-                    previousAmount = previousPaidAmount,
-                    currentAmount = currentSub.amount,
-                    percentageIncrease = pct,
-                    alertMessage = "'${currentSub.title}' increased by ${String.format(java.util.Locale.getDefault(), "%.1f", pct)}% (from ${String.format(java.util.Locale.getDefault(), "%.2f", previousPaidAmount)} to ${String.format(java.util.Locale.getDefault(), "%.2f", currentSub.amount)})"
-                )
-            }
-        }
-        return null
     }
 
     private fun calculateMedian(sortedList: List<Double>): Double {

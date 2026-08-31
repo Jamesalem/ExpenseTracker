@@ -1,5 +1,7 @@
 package com.jamesalem.expensetracker.data.math
 
+import androidx.annotation.StringRes
+import com.jamesalem.expensetracker.R
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.abs
@@ -25,11 +27,21 @@ object SafeSpendEngine {
         val totalDaysInMonth: Int
     )
 
-    enum class PaceStatus(val label: String, val description: String) {
-        SAFE("Safe Pace", "You are spending below your budget velocity."),
-        ON_TRACK("On Track", "Your spending pace matches your target budget."),
-        CAUTION("Caution", "Spending velocity is elevated. Consider slowing down."),
-        OVER_BUDGET("Over Budget", "You have exceeded your target monthly budget.")
+    /**
+     * How this month's pace compares with the budget.
+     *
+     * The wording is held as resource ids rather than as English here: the engine is
+     * pure arithmetic and has no locale, and a sentence written at this level would
+     * reach the user untranslated.
+     */
+    enum class PaceStatus(
+        @StringRes val labelRes: Int,
+        @StringRes val descriptionRes: Int
+    ) {
+        SAFE(R.string.pace_safe_label, R.string.pace_safe_body),
+        ON_TRACK(R.string.pace_on_track_label, R.string.pace_on_track_body),
+        CAUTION(R.string.pace_caution_label, R.string.pace_caution_body),
+        OVER_BUDGET(R.string.pace_over_label, R.string.pace_over_body)
     }
 
     /**

@@ -88,6 +88,11 @@ fun BudgetCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            val usedLabel = stringResource(
+                R.string.a11y_budget_used,
+                (rawProgress * 100).toInt()
+            )
+
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier
@@ -96,7 +101,7 @@ fun BudgetCard(
                     .clip(ChipShape)
                     // The bar itself carries no text, so TalkBack gets the share spoken.
                     .semantics {
-                        contentDescription = "Budget used: ${(rawProgress * 100).toInt()} percent"
+                        contentDescription = usedLabel
                     },
                 color = progressColor(rawProgress),
                 trackColor = MaterialTheme.extendedColors.chartTrack,

@@ -111,8 +111,8 @@ fun NotificationSetting(
 
         if (appSettings.loggingReminderEnabled) {
             SettingItem(
-                title = "Reminder Time",
-                subtitle = "Notify if no logs by ${appSettings.loggingReminderTime}",
+                title = stringResource(R.string.reminder_time_title),
+                subtitle = stringResource(R.string.reminder_time_subtitle, appSettings.loggingReminderTime),
                 icon = Icons.Filled.Alarm,
                 onClick = onLoggingReminderSettingsClick
             )

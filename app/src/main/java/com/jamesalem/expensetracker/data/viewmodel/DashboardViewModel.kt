@@ -1,7 +1,9 @@
 package com.jamesalem.expensetracker.data.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.dao.SubscriptionDao
 import com.jamesalem.expensetracker.data.math.AnomalyDetector
 import com.jamesalem.expensetracker.data.math.CashflowForecaster
@@ -16,6 +18,7 @@ import com.jamesalem.expensetracker.data.repository.BudgetRepository
 import com.jamesalem.expensetracker.data.repository.ExpenseRepository
 import com.jamesalem.expensetracker.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +32,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,7 +40,9 @@ class DashboardViewModel @Inject constructor(
     private val expenseRepo: ExpenseRepository,
     private val budgetRepo: BudgetRepository,
     private val settingsRepo: SettingsRepository,
-    private val subscriptionDao: SubscriptionDao
+    private val subscriptionDao: SubscriptionDao,
+    // For the snackbar wording below, which has to be translatable.
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     sealed class DashboardUiState {
@@ -215,9 +221,10 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 budgetRepo.upsertBudget(Budget(periodKey = periodKey, amount = amount))
-                _userMessage.emit("Budget saved successfully!")
+                _userMessage.emit(context.getString(R.string.budget_saved))
             } catch (e: Exception) {
-                _userMessage.emit("Failed to save budget: ${e.message}")
+                Timber.e(e, "Failed to save budget for %s", periodKey)
+                _userMessage.emit(context.getString(R.string.budget_save_failed))
             }
         }
     }

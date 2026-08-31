@@ -58,7 +58,12 @@ class BackupManager @Inject constructor(
      */
     suspend fun import(json: String): ImportResult {
         val envelope = when (val decoded = BackupSerializer.decode(json)) {
-            is BackupSerializer.DecodeResult.Rejected -> return ImportResult.Failure(decoded.message)
+            is BackupSerializer.DecodeResult.Rejected -> {
+                // The serializer has no logger of its own, so the rejection is recorded
+                // here; without it a failed restore would leave nothing behind to read.
+                Timber.w("Backup rejected: %s", decoded.reason)
+                return ImportResult.Failure(decoded.reason, decoded.fileFormat)
+            }
             is BackupSerializer.DecodeResult.Ok -> decoded.envelope
         }
 
@@ -96,7 +101,7 @@ class BackupManager @Inject constructor(
             )
         } catch (e: Exception) {
             Timber.e(e, "Backup import failed")
-            ImportResult.Failure("Restore failed and nothing was changed: ${e.message ?: "unknown error"}")
+            ImportResult.Failure(ImportResult.Reason.WRITE_FAILED)
         }
     }
 }

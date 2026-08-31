@@ -191,8 +191,8 @@ fun SettingsScreen(
                                 onBiometricsToggle = { useBio ->
                                     if (useBio && activity != null) {
                                         biometricManager?.showBiometricPrompt(
-                                            title = "Confirm Identity",
-                                            subtitle = "Authenticate to enable Biometrics",
+                                            title = context.getString(R.string.biometric_confirm_title),
+                                            subtitle = context.getString(R.string.biometric_enable_subtitle),
                                             onSuccess = {
                                                 viewModel.setSecurity(useLock = appSettings.useAppLock, pin = appSettings.appLockPin, useBiometrics = true)
                                             },

@@ -1,7 +1,9 @@
 package com.jamesalem.expensetracker.data.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.dao.DebtDao
 import com.jamesalem.expensetracker.data.dao.ExpenseDao
 import com.jamesalem.expensetracker.data.math.LedgerMath
@@ -10,11 +12,9 @@ import com.jamesalem.expensetracker.data.model.DebtDirection
 import com.jamesalem.expensetracker.data.model.Expense
 import com.jamesalem.expensetracker.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -26,7 +26,10 @@ import javax.inject.Inject
 class DebtViewModel @Inject constructor(
     private val debtDao: DebtDao,
     private val expenseDao: ExpenseDao,
-    settingsRepo: SettingsRepository
+    settingsRepo: SettingsRepository,
+    // The repayment transaction below is written into the user's ledger and stays there,
+    // so its title is composed in the app's language rather than in English.
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     val currencyCode: StateFlow<String> = settingsRepo.appSettings
@@ -44,9 +47,6 @@ class DebtViewModel @Inject constructor(
             LedgerMath.DebtSummary(0.0, 0.0, 0, 0)
         )
 
-    private val _userMessage = MutableSharedFlow<String>()
-    val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
-
     fun addDebt(
         counterparty: String,
         direction: DebtDirection,
@@ -57,7 +57,9 @@ class DebtViewModel @Inject constructor(
         viewModelScope.launch {
             debtDao.insert(
                 Debt(
-                    counterparty = counterparty.ifBlank { "Someone" },
+                    counterparty = counterparty.ifBlank {
+                        context.getString(R.string.debts_unnamed_counterparty)
+                    },
                     direction = direction,
                     principal = principal.coerceAtLeast(0.0),
                     dueDateString = dueDate?.format(DateTimeFormatter.ISO_LOCAL_DATE),
@@ -91,7 +93,10 @@ class DebtViewModel @Inject constructor(
             if (recordTransaction) {
                 expenseDao.insert(
                     Expense(
-                        title = "${debt.counterparty}: repayment",
+                        title = context.getString(
+                            R.string.debts_repayment_title,
+                            debt.counterparty
+                        ),
                         amount = amount,
                         date = LocalDate.now(),
                         category = "Other Expense",

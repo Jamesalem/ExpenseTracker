@@ -1,9 +1,12 @@
 package com.jamesalem.expensetracker.data.repository
 
+import android.content.Context
+import com.jamesalem.expensetracker.R
 import com.jamesalem.expensetracker.data.dao.ExpenseDao
 import com.jamesalem.expensetracker.data.dao.TimeEntryDao
 import com.jamesalem.expensetracker.data.model.Expense
 import com.jamesalem.expensetracker.data.model.TimeEntry
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -13,7 +16,10 @@ import javax.inject.Singleton
 @Singleton
 class TimeRepositoryImpl @Inject constructor(
     private val timeEntryDao: TimeEntryDao,
-    private val expenseDao: ExpenseDao
+    private val expenseDao: ExpenseDao,
+    // The title and note below are written into the user's own ledger and stay there,
+    // so they are composed in the language the app is running in rather than in English.
+    @ApplicationContext private val context: Context
 ) : TimeRepository {
 
     override fun observeAllTimeEntries(): Flow<List<TimeEntry>> =
@@ -91,11 +97,14 @@ class TimeRepositoryImpl @Inject constructor(
         }
 
         val expense = Expense(
-            title = "Time Log: ${entry.title}",
+            title = context.getString(R.string.time_log_expense_title, entry.title),
             amount = (amount * 100).toLong() / 100.0,
             date = LocalDate.now(),
             category = entry.category,
-            note = "Tracked time: ${entry.durationSeconds / 60} minutes",
+            note = context.getString(
+                R.string.time_log_expense_note,
+                entry.durationSeconds / 60
+            ),
             type = Expense.ExpenseType.INCOME,
             currencyCode = defaultCurrency
         )
