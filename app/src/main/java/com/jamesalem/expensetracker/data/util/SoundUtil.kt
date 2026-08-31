@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.core.content.ContextCompat
+import timber.log.Timber
 
 object SoundUtil {
     fun playCompletionSound(context: Context, soundUriString: String? = null) {
@@ -27,7 +28,9 @@ object SoundUtil {
                 vibrator?.vibrate(longArrayOf(0, 400, 200, 400), -1)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Through Timber like everything else: printStackTrace writes to stderr, which
+            // no release build is watching, so the failure went nowhere.
+            Timber.w(e, "Could not play the alert sound")
         }
     }
 }
